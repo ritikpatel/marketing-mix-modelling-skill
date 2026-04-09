@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketing Mix Modelling Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .kpi-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .kpi {
+            flex: 1;
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+        }
+
+        .section-title {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>📊 Marketing Mix Modelling Dashboard</h1>
+
+    <!-- Automated Executive Summary -->
+    <div class="card">
+        <h2 class="section-title">Executive Summary</h2>
+        <p id="executiveSummary">{{EXECUTIVE_SUMMARY}}</p>
+    </div>
+
+    <!-- Automated Methodology -->
+    <div class="card">
+        <h2 class="section-title">Methodology</h2>
+        <p id="methodology">{{METHODOLOGY}}</p>
+    </div>
+
+    <!-- Automated Data Quality Summary -->
+    <div class="card">
+        <h2 class="section-title">Data Quality Summary</h2>
+        <p id="dataQuality">{{DATA_QUALITY_SUMMARY}}</p>
+    </div>
+
+    <!-- KPI Section -->
+    <div class="kpi-container">
+        <div class="kpi">
+            <h3>Total Sales</h3>
+            <p id="totalSales">--</p>
+        </div>
+        <div class="kpi">
+            <h3>Top Channel</h3>
+            <p id="topChannel">--</p>
+        </div>
+        <div class="kpi">
+            <h3>Best ROI</h3>
+            <p id="bestROI">--</p>
+        </div>
+    </div>
+
+    <!-- Channel Contribution Chart -->
+    <div class="card">
+        <h2 class="section-title">Channel Contribution</h2>
+        <canvas id="contributionChart"></canvas>
+    </div>
+
+    <!-- ROI Chart -->
+    <div class="card">
+        <h2 class="section-title">Channel ROI</h2>
+        <canvas id="roiChart"></canvas>
+    </div>
+
+    <!-- Diminishing Returns Curve -->
+    <div class="card">
+        <h2 class="section-title">Diminishing Returns Curve</h2>
+        <canvas id="diminishingChart"></canvas>
+    </div>
+
+    <!-- Budget Optimization with Sliders -->
+    <div class="card">
+        <h2 class="section-title">🎯 Budget Optimization Simulator</h2>
+        <div id="sliders"></div>
+        <p><strong>Total Budget:</strong> <span id="totalBudget">0</span></p>
+        <p><strong>Optimized ROI:</strong> <span id="optimizedROI">0</span></p>
+    </div>
+
+    <!-- Business Interpretation -->
+    <div class="card">
+        <h2 class="section-title">Business Interpretation</h2>
+        <p id="businessInterpretation">{{BUSINESS_INTERPRETATION}}</p>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="card">
+        <h2 class="section-title">Recommendations</h2>
+        <p id="recommendations">{{RECOMMENDATIONS}}</p>
+    </div>
+
+    <!-- Limitations -->
+    <div class="card">
+        <h2 class="section-title">Limitations</h2>
+        <p id="limitations">{{LIMITATIONS}}</p>
+    </div>
+
+</div>
+
+<script>
+    // Injected JSON data from generate_report.py
+    const data = {{DATA_JSON}};
+
+    const channels = data.channels;
+    let contributions = data.contributions;
+    let roi = data.roi;
+    let currentSpend = [...data.current_spend];
+
+    // KPI updates
+    document.getElementById("totalSales").innerText = data.total_sales.toFixed(0);
+
+    const topChannelIndex = contributions.indexOf(Math.max(...contributions));
+    document.getElementById("topChannel").innerText = channels[topChannelIndex];
+
+    const bestROIIndex = roi.indexOf(Math.max(...roi));
+    document.getElementById("bestROI").innerText = channels[bestROIIndex];
+
+    // Contribution Chart
+    const contributionChart = new Chart(document.getElementById('contributionChart'), {
+        type: 'bar',
+        data: {
+            labels: channels,
+            datasets: [{
+                label: 'Contribution',
+                data: contributions,
+                backgroundColor: '#3498db'
+            }]
+        }
+    });
+
+    // ROI Chart
+    const roiChart = new Chart(document.getElementById('roiChart'), {
+        type: 'bar',
+        data: {
+            labels: channels,
+            datasets: [{
+                label: 'ROI',
+                data: roi,
+                backgroundColor: '#2ecc71'
+            }]
+        }
+    });
+
+    // Diminishing Returns Chart
+    const diminishingChart = new Chart(document.getElementById('diminishingChart'), {
+        type: 'line',
+        data: {
+            labels: data.spend_curve,
+            datasets: [{
+                label: 'Sales Response',
+                data: data.response_curve,
+                borderColor: '#e74c3c',
+                fill: false
+            }]
+        }
+    });
+
+    // Budget Sliders
+    const sliderContainer = document.getElementById("sliders");
+
+    function createSliders() {
+        channels.forEach((channel, i) => {
+            const div = document.createElement("div");
+
+            div.innerHTML = `
+                <label><strong>${channel}</strong>: 
+                    <span id="val-${i}">${currentSpend[i]}</span>
+                </label>
+                <input type="range" min="0" max="${data.max_spend[i]}" 
+                       value="${currentSpend[i]}" step="100"
+                       oninput="updateSpend(${i}, this.value)">
+                <br><br>
+            `;
+            sliderContainer.appendChild(div);
+        });
+    }
+
+    function updateSpend(index, value) {
+        currentSpend[index] = parseFloat(value);
+        document.getElementById(`val-${index}`).innerText = value;
+        updateMetrics();
+    }
+
+    function updateMetrics() {
+        let total = currentSpend.reduce((a, b) => a + b, 0);
+        document.getElementById("totalBudget").innerText = total.toFixed(0);
+
+        // Auto ROI optimization simulation
+        let newContributions = currentSpend.map((spend, i) => {
+            let alpha = data.alpha[i] || 1.2;
+            let gamma = data.gamma[i] || 0.5;
+            let response = Math.pow(spend, alpha) /
+                           (Math.pow(spend, alpha) + Math.pow(gamma, alpha));
+            return response * data.beta[i];
+        });
+
+        let newROI = newContributions.map((c, i) => c / currentSpend[i]);
+
+        contributionChart.data.datasets[0].data = newContributions;
+        contributionChart.update();
+
+        roiChart.data.datasets[0].data = newROI;
+        roiChart.update();
+
+        // Update optimized ROI display
+        document.getElementById("optimizedROI").innerText = Math.max(...newROI).toFixed(2);
+    }
+
+    createSliders();
+    updateMetrics();
+
+</script>
+
+</body>
+</html>
