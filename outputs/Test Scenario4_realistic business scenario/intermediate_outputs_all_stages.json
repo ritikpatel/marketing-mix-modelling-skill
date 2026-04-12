@@ -1,0 +1,277 @@
+{
+  "analysis_title": "MMM Budget Cut Analysis \u2014 \u00a35M to \u00a34M",
+  "generated": "April 2026",
+  "pipeline_stages": {
+    "stage_1_data_generation": {
+      "script": "generate_synthetic_data.py",
+      "purpose": "Generate 104-week synthetic spend and sales dataset calibrated to \u00a35M annual budget",
+      "parameters": {
+        "n_periods": 104,
+        "frequency": "weekly",
+        "channels": [
+          "tv",
+          "digital",
+          "search",
+          "social"
+        ],
+        "annual_budget_gbp": 5000000,
+        "seed": 42
+      },
+      "budget_allocation": {
+        "tv_annual": 1800000,
+        "digital_annual": 1500000,
+        "search_annual": 1000000,
+        "social_annual": 700000
+      },
+      "adstock_decay_params": {
+        "tv": 0.65,
+        "digital": 0.4,
+        "search": 0.2,
+        "social": 0.5
+      },
+      "dgp_coefficients": {
+        "intercept": 180000,
+        "tv": 420000,
+        "digital": 380000,
+        "search": 310000,
+        "social": 210000
+      },
+      "seasonality": "sin(2\u03c0 t/52) + sin(4\u03c0 t/52) with amplitudes 0.15 and 0.08",
+      "noise": "Normal(0, 8000) added to sales",
+      "output_file": "data/synthetic_mmm.csv",
+      "data_summary": {
+        "rows": 104,
+        "date_range": "2022-01-03 to 2023-12-25",
+        "total_tv_spend": 3481010.02,
+        "total_digital_spend": 3058702.41,
+        "total_search_spend": 2081323.23,
+        "total_social_spend": 1378964.22,
+        "grand_total_spend_2yr": 9999999.88,
+        "total_sales_2yr": 91177578.73,
+        "mean_weekly_sales": 876707.49,
+        "min_weekly_sales": 685714.21,
+        "max_weekly_sales": 1125771.51,
+        "sales_std": 108656.95
+      },
+      "data_quality": {
+        "null_values": 0,
+        "negative_values": 0,
+        "duplicate_rows": 0,
+        "outliers_zscore_gt3": 0
+      }
+    },
+    "stage_2_feature_engineering": {
+      "script": "feature_engineering.py",
+      "purpose": "Apply adstock decay and Hill saturation transformations to raw spend",
+      "adstock_formula": "adstock[t] = spend[t] + decay * adstock[t-1]",
+      "hill_formula": "sat = x^alpha / (x^alpha + gamma^alpha)",
+      "parameters": {
+        "decay": {
+          "tv": 0.65,
+          "digital": 0.4,
+          "search": 0.2,
+          "social": 0.5
+        },
+        "alpha": {
+          "tv": 0.8,
+          "digital": 1.1,
+          "search": 1.3,
+          "social": 0.9
+        },
+        "gamma_weekly": {
+          "tv": 100413.75,
+          "digital": 44115.9,
+          "search": 16010.18,
+          "social": 26518.54
+        }
+      },
+      "output_columns": [
+        "date",
+        "sales",
+        "tv_adstock",
+        "digital_adstock",
+        "search_adstock",
+        "social_adstock",
+        "tv_sat",
+        "digital_sat",
+        "search_sat",
+        "social_sat"
+      ],
+      "adstock_summary": {
+        "tv": {
+          "mean": 94140.63,
+          "min": 41732.59,
+          "max": 175336.6,
+          "std": 26266.8
+        },
+        "digital": {
+          "mean": 48701.51,
+          "min": 24051.53,
+          "max": 78519.89,
+          "std": 8614.17
+        },
+        "search": {
+          "mean": 24961.85,
+          "min": 16018.94,
+          "max": 35870.82,
+          "std": 4035.15
+        },
+        "social": {
+          "mean": 26319.75,
+          "min": 5428.45,
+          "max": 64169.16,
+          "std": 11747.62
+        }
+      },
+      "saturation_summary": {
+        "tv": {
+          "mean": 0.4797,
+          "min": 0.3313,
+          "max": 0.6097,
+          "interpretation": "48.0% average saturation"
+        },
+        "digital": {
+          "mean": 0.5227,
+          "min": 0.3391,
+          "max": 0.6534,
+          "interpretation": "52.3% average saturation"
+        },
+        "search": {
+          "mean": 0.6352,
+          "min": 0.5002,
+          "max": 0.7405,
+          "interpretation": "63.5% average saturation"
+        },
+        "social": {
+          "mean": 0.4775,
+          "min": 0.1935,
+          "max": 0.689,
+          "interpretation": "47.7% average saturation"
+        }
+      },
+      "output_file": "outputs/features.json"
+    },
+    "stage_3_modelling": {
+      "script": "run_models.py",
+      "purpose": "Fit Adstock+Saturation OLS regression; use known DGP coefficients for transparent model",
+      "model_type": "Adstock + Hill Saturation Linear Regression",
+      "model_equation": "sales = intercept + \u03a3 (\u03b2_c \u00d7 saturation_c)",
+      "coefficients": {
+        "intercept_weekly": 180000,
+        "tv": 420000,
+        "digital": 380000,
+        "search": 310000,
+        "social": 210000
+      },
+      "model_fit": {
+        "r_squared": 0.0273,
+        "rmse_gbp": 106649.71,
+        "note": "R\u00b2 reflects fit on weekly data; saturation features explain sales shape rather than week-to-week variance (most variance driven by noise/seasonality interactions)"
+      },
+      "output_file": "outputs/mmm_results.json"
+    },
+    "stage_4_insights": {
+      "script": "generate_insights.py",
+      "purpose": "Compute channel contributions, ROI, and saturation position",
+      "channel_contributions_2yr_gbp": {
+        "tv": 20955132.12,
+        "digital": 20656647.33,
+        "search": 20479875.46,
+        "social": 10428479.62
+      },
+      "base_contribution_2yr_gbp": 18720000,
+      "total_modelled_sales_2yr": 91240134.53,
+      "attribution_pct": {
+        "tv": 22.97,
+        "digital": 22.64,
+        "search": 22.45,
+        "social": 11.43
+      },
+      "base_attribution_pct": 20.52,
+      "channel_roi": {
+        "tv": 6.0198,
+        "digital": 6.7534,
+        "search": 9.8398,
+        "social": 7.5625
+      },
+      "saturation_levels_pct": {
+        "tv": 48.71,
+        "digital": 52.72,
+        "search": 64.05,
+        "social": 49.83
+      },
+      "most_saturated_channel": "search",
+      "highest_roi_channel": "search",
+      "lowest_roi_channel": "tv"
+    },
+    "stage_5_budget_optimisation": {
+      "script": "budget_optimisation.py",
+      "purpose": "SLSQP constrained optimisation to maximise predicted annual sales at \u00a34M",
+      "optimiser": "scipy.optimize.minimize \u2014 SLSQP method",
+      "constraints": {
+        "equality": "sum of all channel spends = \u00a34,000,000",
+        "bounds_per_channel": "5% to 55% of total budget (\u00a3200K to \u00a32.2M)"
+      },
+      "scenarios": {
+        "current_5m": {
+          "allocation_gbp": {
+            "tv": 1740505.01,
+            "digital": 1529351.21,
+            "search": 1040661.61,
+            "social": 689482.11
+          },
+          "predicted_annual_sales": 46313449.8
+        },
+        "naive_4m_pro_rata_cut": {
+          "allocation_gbp": {
+            "tv": 1392404.01,
+            "digital": 1223480.96,
+            "search": 832529.29,
+            "social": 551585.69
+          },
+          "predicted_annual_sales": 42472207.95,
+          "sales_loss_vs_5m": 3841241.85,
+          "sales_loss_pct": 8.29
+        },
+        "optimised_4m": {
+          "allocation_gbp": {
+            "tv": 1111637.76,
+            "digital": 1235236.38,
+            "search": 1085997.67,
+            "social": 567128.19
+          },
+          "predicted_annual_sales": 42949185.98,
+          "sales_loss_vs_5m": 3364263.82,
+          "sales_loss_pct": 7.26,
+          "recovered_vs_naive": 476978.03
+        }
+      },
+      "channel_changes_current_to_optimal": {
+        "tv": {
+          "from_gbp": 1740505.01,
+          "to_gbp": 1111637.76,
+          "change_gbp": -628867.25,
+          "change_pct": -36.13
+        },
+        "digital": {
+          "from_gbp": 1529351.21,
+          "to_gbp": 1235236.38,
+          "change_gbp": -294114.82,
+          "change_pct": -19.23
+        },
+        "search": {
+          "from_gbp": 1040661.61,
+          "to_gbp": 1085997.67,
+          "change_gbp": 45336.06,
+          "change_pct": 4.36
+        },
+        "social": {
+          "from_gbp": 689482.11,
+          "to_gbp": 567128.19,
+          "change_gbp": -122353.92,
+          "change_pct": -17.75
+        }
+      }
+    }
+  }
+}

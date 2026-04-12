@@ -1,0 +1,34 @@
+{
+  "n_rows": 104,
+  "n_cols": 7,
+  "date_range": [
+    "2022-01-09",
+    "2023-12-31"
+  ],
+  "sales_stats": {
+    "count": 104.0,
+    "mean": 112631.73,
+    "std": 29229.63,
+    "min": 60919.53,
+    "25%": 90311.03,
+    "50%": 111187.08,
+    "75%": 131410.57,
+    "max": 192427.15
+  },
+  "nulls": {
+    "date": 0,
+    "sales": 0,
+    "tv_spend": 0,
+    "digital_spend": 0,
+    "search_spend": 0,
+    "social_spend": 0,
+    "seasonality": 0
+  },
+  "outliers": {
+    "sales": 0,
+    "tv_spend": 1,
+    "digital_spend": 1,
+    "search_spend": 0,
+    "social_spend": 2
+  }
+}

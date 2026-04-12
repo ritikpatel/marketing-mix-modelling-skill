@@ -1,0 +1,46 @@
+{
+  "contributions": {
+    "tv": 1.4770518964332928e+17,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "total_contribution": 1.4770518964332928e+17,
+  "roi": {
+    "tv": 12228232486.157068,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "attribution_pct": {
+    "tv": 100.0,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "roi_default": {
+    "tv": 12228230352.019613,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "roi_custom": {
+    "tv": 12228232486.157068,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "incremental_sales": {
+    "tv": 25778310784.0,
+    "digital": 0.0,
+    "search": 0.0,
+    "social": 0.0
+  },
+  "total_incremental": 25778310784.0,
+  "best_model": "adstock",
+  "params": {
+    "decay": 0.8,
+    "alpha": 2.0,
+    "gamma": 0.4
+  }
+}

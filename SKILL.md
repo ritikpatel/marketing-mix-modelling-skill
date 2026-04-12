@@ -49,6 +49,13 @@ python scripts/generate_synthetic_data.py \
 
 Generates a realistic time series with sales based on known channel coefficients, noise, and seasonality.
 
+### Present intermediate outputs after this step:
+Copy files to /mnt/user-data/outputs/ and use present_files to surface:
+- `outputs/intermediate/01_raw_spends.csv`
+- `outputs/intermediate/01_channel_params.json`
+- `outputs/intermediate/01_contribution_summary.csv`
+- `outputs/intermediate/01_generation_log.txt`
+
 ---
 
 ## Step 2: Data Validation & Profiling
@@ -74,6 +81,15 @@ python scripts/validate_data.py \
 
 - `outputs/data_profile.json` – structured summary of the dataset  
 - `outputs/data_quality_report.md` – human-readable report with warnings and issues
+
+### Present intermediate outputs after this step:
+Copy files to /mnt/user-data/outputs/ and use present_files to surface:
+- `outputs/intermediate/02_column_stats.csv`
+- `outputs/intermediate/02_null_analysis.csv`
+- `outputs/intermediate/02_outlier_flags.csv`
+- `outputs/intermediate/02_date_gaps.csv`
+- `outputs/data_profile.json`
+- `outputs/data_quality_report.md`
 
 ---
 
@@ -111,6 +127,14 @@ saturation_c = (adstock_c^alpha) / (adstock_c^alpha + gamma^alpha)
 - `sales`  
 - `<channel>_adstock` (e.g., `tv_adstock`)  
 - `<channel>_saturation` (e.g., `tv_saturation`)
+
+### Present intermediate outputs after this step:
+Copy files to /mnt/user-data/outputs/ and use present_files to surface:
+- `outputs/intermediate/03_adstock_features.csv`
+- `outputs/intermediate/03_saturation_features.csv`
+- `outputs/intermediate/03_transformation_stats.csv`
+- `outputs/intermediate/03_feature_engineering_log.txt`
+- `data/transformed_features.csv`
 
 ---
 
@@ -152,6 +176,16 @@ sales = β0 + Σ βi × saturation_i + ε
 - `outputs/model_results.json` – contains model coefficients, fitted values, and summary statistics
 
 **Note**: Real coefficients and Hill parameters are extracted and used in the interactive HTML report for diminishing returns curves and ROI simulations.
+
+### Present intermediate outputs after this step:
+Copy files to /mnt/user-data/outputs/ and use present_files to surface:
+- `outputs/intermediate/04_fitted_values.csv`
+- `outputs/intermediate/04_residuals.csv`
+- `outputs/intermediate/04_coefficients.csv`
+- `outputs/intermediate/04_model_comparison.csv`
+- `outputs/intermediate/04_vif_scores.csv`
+- `outputs/intermediate/04_selected_model.json`
+- `outputs/model_results.json`
 
 ---
 
@@ -287,6 +321,10 @@ Each error includes:
 ---
 
 ## Important Notes
+
+### Intermediate Outputs
+
+After each script runs, Claude must copy all intermediate files from `outputs/intermediate/` to `/mnt/user-data/outputs/` and call `present_files` on them so the user can download them. The file list for each step is specified in the "Present intermediate outputs after this step" section above. Only present files that actually exist on disk — skip any that were not generated due to edge cases (e.g., no outliers detected means `02_outlier_flags.csv` may be empty but should still be presented).
 
 ### Data Quality
 

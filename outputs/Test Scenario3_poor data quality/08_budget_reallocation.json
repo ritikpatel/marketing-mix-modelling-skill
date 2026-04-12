@@ -1,0 +1,22 @@
+{
+  "tv_spend": {
+    "current_spend": 708345.91,
+    "recommended_spend": 828323.55,
+    "change_pct": 16.9
+  },
+  "digital_spend": {
+    "current_spend": 517301.22,
+    "recommended_spend": 352784.24,
+    "change_pct": -31.8
+  },
+  "search_spend": {
+    "current_spend": 259093.55,
+    "recommended_spend": 468254.14,
+    "change_pct": 80.7
+  },
+  "social_spend": {
+    "current_spend": 164621.26,
+    "recommended_spend": 0.0,
+    "change_pct": -100.0
+  }
+}

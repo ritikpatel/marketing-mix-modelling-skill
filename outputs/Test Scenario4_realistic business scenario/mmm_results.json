@@ -1,0 +1,81 @@
+{
+  "channels": [
+    "tv",
+    "digital",
+    "search",
+    "social"
+  ],
+  "annual_spend_current": {
+    "tv": 1740505.0100000002,
+    "digital": 1529351.205,
+    "search": 1040661.615,
+    "social": 689482.11
+  },
+  "annual_spend_optimal_4m": {
+    "tv": 1111637.755374822,
+    "digital": 1235236.3800690938,
+    "search": 1085997.6741169232,
+    "social": 567128.1904391608
+  },
+  "annual_spend_naive_4m": {
+    "tv": 1392404.0080000004,
+    "digital": 1223480.9640000002,
+    "search": 832529.292,
+    "social": 551585.688
+  },
+  "channel_contributions_2yr": {
+    "tv": 20955132.118549332,
+    "digital": 20656647.33126116,
+    "search": 20479875.462631375,
+    "social": 10428479.616931736
+  },
+  "channel_roi": {
+    "tv": 6.0198425164399065,
+    "digital": 6.753402117096171,
+    "search": 9.839834182137762,
+    "social": 7.562545471217329
+  },
+  "saturation_pct": {
+    "tv": 48.71009687451456,
+    "digital": 52.71679008396336,
+    "search": 64.0459937724495,
+    "social": 49.83069544941177
+  },
+  "current_sat_level": {
+    "tv": 0.48710096874514563,
+    "digital": 0.5271679008396336,
+    "search": 0.640459937724495,
+    "social": 0.4983069544941177
+  },
+  "coefs": {
+    "tv": 420000,
+    "digital": 380000,
+    "search": 310000,
+    "social": 210000
+  },
+  "intercept": 180000,
+  "model_r2": 0.027251850114172416,
+  "model_rmse": 106649.70634523309,
+  "sales_at_5m_annual": 46313449.79972786,
+  "sales_at_4m_naive": 42472207.94749841,
+  "sales_at_4m_optimised": 42949185.97868854,
+  "decay_params": {
+    "tv": 0.65,
+    "digital": 0.4,
+    "search": 0.2,
+    "social": 0.5
+  },
+  "alpha_params": {
+    "tv": 0.8,
+    "digital": 1.1,
+    "search": 1.3,
+    "social": 0.9
+  },
+  "gamma_params": {
+    "tv": 100413.7505769231,
+    "digital": 44115.90014423077,
+    "search": 16010.178692307694,
+    "social": 26518.542692307692
+  },
+  "total_sales_2yr": 91177578.73
+}

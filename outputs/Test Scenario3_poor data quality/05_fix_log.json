@@ -1,0 +1,82 @@
+{
+  "input_file": "/home/claude/data/broken_mmm.csv",
+  "output_file": "/home/claude/data/fixed_mmm.csv",
+  "safe_parameters": {
+    "decay": 0.5,
+    "alpha": 1.2,
+    "gamma": 0.5
+  },
+  "final_shape": {
+    "rows": 60,
+    "cols": 6
+  },
+  "remaining_nulls": 0,
+  "remaining_negatives": 0,
+  "fixes_applied": [
+    {
+      "issue": "PARAM_DECAY_OUT_OF_RANGE",
+      "action_taken": "Replaced decay=1.5 with default=0.5",
+      "detail": "Valid range [0,1]; >1 causes adstock explosion"
+    },
+    {
+      "issue": "PARAM_ALPHA_INVALID",
+      "action_taken": "Replaced alpha=-1 with default=1.2",
+      "detail": "Must be >0 for Hill saturation function"
+    },
+    {
+      "issue": "DUPLICATE_DATES",
+      "action_taken": "Dropped 2 duplicate row(s)",
+      "detail": "Kept first occurrence"
+    },
+    {
+      "issue": "NEGATIVE_VALUES",
+      "action_taken": "Clamped 1 negative(s) in 'tv_spend' to 0",
+      "detail": "Was: [-1500.0]"
+    },
+    {
+      "issue": "NEGATIVE_VALUES",
+      "action_taken": "Clamped 1 negative(s) in 'digital_spend' to 0",
+      "detail": "Was: [-200.0]"
+    },
+    {
+      "issue": "NEGATIVE_VALUES",
+      "action_taken": "Clamped 1 negative(s) in 'search_spend' to 0",
+      "detail": "Was: [-50.0]"
+    },
+    {
+      "issue": "IRREGULAR_DATE_INTERVALS",
+      "action_taken": "Resampled to weekly (W-MON) frequency",
+      "detail": "2 new row(s) inserted for missing weeks (values are NaN, will be imputed next)"
+    },
+    {
+      "issue": "MISSING_VALUES",
+      "action_taken": "Imputed 8 missing value(s) in 'sales'",
+      "detail": "Strategy: forward-fill \u2192 back-fill \u2192 median"
+    },
+    {
+      "issue": "MISSING_VALUES",
+      "action_taken": "Imputed 7 missing value(s) in 'tv_spend'",
+      "detail": "Strategy: forward-fill \u2192 back-fill \u2192 median"
+    },
+    {
+      "issue": "MISSING_VALUES",
+      "action_taken": "Imputed 6 missing value(s) in 'digital_spend'",
+      "detail": "Strategy: forward-fill \u2192 back-fill \u2192 median"
+    },
+    {
+      "issue": "MISSING_VALUES",
+      "action_taken": "Imputed 4 missing value(s) in 'search_spend'",
+      "detail": "Strategy: forward-fill \u2192 back-fill \u2192 median"
+    },
+    {
+      "issue": "MISSING_VALUES",
+      "action_taken": "Imputed 7 missing value(s) in 'social_spend'",
+      "detail": "Strategy: forward-fill \u2192 back-fill \u2192 median"
+    },
+    {
+      "issue": "OUTLIERS_DETECTED",
+      "action_taken": "Capped 1 outlier(s) in 'sales' to [32820, 68958]",
+      "detail": "IQR \u00d7 3 Winsorisation"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "generated_at": "2026-04-08T05:27:07.752075Z",
+  "dataset": "/home/claude/data/broken_mmm.csv",
+  "rows": 60,
+  "columns": 6,
+  "parameters_tested": {
+    "decay": 1.5,
+    "alpha": -1,
+    "gamma": 0.5
+  },
+  "total_issues": 13,
+  "critical": 6,
+  "warnings": 7,
+  "pipeline_safe_to_run": false,
+  "null_summary": {
+    "sales": {
+      "count": 5,
+      "pct": 8.3
+    },
+    "tv_spend": {
+      "count": 4,
+      "pct": 6.7
+    },
+    "digital_spend": {
+      "count": 3,
+      "pct": 5.0
+    },
+    "search_spend": {
+      "count": 2,
+      "pct": 3.3
+    },
+    "social_spend": {
+      "count": 4,
+      "pct": 6.7
+    }
+  },
+  "issues": [
+    {
+      "stage": "parameter_validation",
+      "code": "PARAM_DECAY_OUT_OF_RANGE",
+      "column": "decay",
+      "description": "decay=1.5 is outside valid range [0, 1]. Values >1 cause exponential adstock explosion; negative values are nonsensical.",
+      "severity": "CRITICAL",
+      "fix": "Set decay to a float in [0.0, 1.0]. Recommended: 0.3\u20130.7 for weekly data. Using fallback: 0.5"
+    },
+    {
+      "stage": "parameter_validation",
+      "code": "PARAM_ALPHA_INVALID",
+      "column": "alpha",
+      "description": "alpha=-1 must be > 0. Negative or zero alpha breaks the Hill saturation function (undefined/negative exponentiation).",
+      "severity": "CRITICAL",
+      "fix": "Set alpha to a positive float > 0. Typical range: 0.5\u20133.0. Using fallback: 1.2"
+    },
+    {
+      "stage": "data_validation",
+      "code": "MISSING_VALUES",
+      "column": "sales",
+      "description": "Column 'sales' has 5 missing values (8.3%) at rows: [3, 15, 22, 38, 51]",
+      "severity": "WARNING",
+      "fix": "Impute 'sales' using forward-fill, interpolation, or channel-specific median."
+    },
+    {
+      "stage": "data_validation",
+      "code": "MISSING_VALUES",
+      "column": "tv_spend",
+      "description": "Column 'tv_spend' has 4 missing values (6.7%) at rows: [5, 18, 30, 45]",
+      "severity": "WARNING",
+      "fix": "Impute 'tv_spend' using forward-fill, interpolation, or channel-specific median."
+    },
+    {
+      "stage": "data_validation",
+      "code": "MISSING_VALUES",
+      "column": "digital_spend",
+      "description": "Column 'digital_spend' has 3 missing values (5.0%) at rows: [7, 20, 33]",
+      "severity": "WARNING",
+      "fix": "Impute 'digital_spend' using forward-fill, interpolation, or channel-specific median."
+    },
+    {
+      "stage": "data_validation",
+      "code": "MISSING_VALUES",
+      "column": "search_spend",
+      "description": "Column 'search_spend' has 2 missing values (3.3%) at rows: [2, 12]",
+      "severity": "WARNING",
+      "fix": "Impute 'search_spend' using forward-fill, interpolation, or channel-specific median."
+    },
+    {
+      "stage": "data_validation",
+      "code": "MISSING_VALUES",
+      "column": "social_spend",
+      "description": "Column 'social_spend' has 4 missing values (6.7%) at rows: [9, 27, 42, 55]",
+      "severity": "WARNING",
+      "fix": "Impute 'social_spend' using forward-fill, interpolation, or channel-specific median."
+    },
+    {
+      "stage": "data_validation",
+      "code": "DUPLICATE_DATES",
+      "column": "date",
+      "description": "Duplicate dates found: ['2022-07-04', '2022-10-03']",
+      "severity": "CRITICAL",
+      "fix": "Remove or aggregate duplicate date rows before modelling."
+    },
+    {
+      "stage": "data_validation",
+      "code": "IRREGULAR_DATE_INTERVALS",
+      "column": "date",
+      "description": "Irregular date intervals detected at 7 positions (expected 7-day gaps). Gap sizes found: [0, 3, 4, 10, 14, 18] days. Examples: {'2022-03-17': 10, '2022-03-28': 4, '2022-07-04': 0, '2022-10-03': 0, '2022-10-06': 3}",
+      "severity": "WARNING",
+      "fix": "Resample dataset to a consistent weekly frequency using pandas resample('W') or reindex to a regular date range and interpolate gaps."
+    },
+    {
+      "stage": "data_validation",
+      "code": "NEGATIVE_VALUES",
+      "column": "tv_spend",
+      "description": "Column 'tv_spend' has 1 negative value(s) at rows [6]: [-1500.0]",
+      "severity": "CRITICAL",
+      "fix": "Replace negative values in 'tv_spend' with 0 (clamp) or NaN then impute. Negative spend is physically impossible."
+    },
+    {
+      "stage": "data_validation",
+      "code": "NEGATIVE_VALUES",
+      "column": "digital_spend",
+      "description": "Column 'digital_spend' has 1 negative value(s) at rows [14]: [-200.0]",
+      "severity": "CRITICAL",
+      "fix": "Replace negative values in 'digital_spend' with 0 (clamp) or NaN then impute. Negative spend is physically impossible."
+    },
+    {
+      "stage": "data_validation",
+      "code": "NEGATIVE_VALUES",
+      "column": "search_spend",
+      "description": "Column 'search_spend' has 1 negative value(s) at rows [28]: [-50.0]",
+      "severity": "CRITICAL",
+      "fix": "Replace negative values in 'search_spend' with 0 (clamp) or NaN then impute. Negative spend is physically impossible."
+    },
+    {
+      "stage": "data_validation",
+      "code": "OUTLIERS_DETECTED",
+      "column": "sales",
+      "description": "Column 'sales' has 1 outlier(s) (Z>3) at rows [35]: {35: np.float64(999999.0)}",
+      "severity": "WARNING",
+      "fix": "Investigate outliers in 'sales'. Cap using IQR/Winsorization or replace with rolling median if confirmed erroneous."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "best_model": "Linear Regression",
+  "adj_r2": 0.3193,
+  "rmse": 3119.38,
+  "total_sales": 3063044.0,
+  "contributions": {
+    "tv_spend": 322157.8,
+    "digital_spend": 100226.99,
+    "search_spend": 66623.51,
+    "social_spend": -79257.78
+  },
+  "roi": {
+    "tv_spend": 0.4548,
+    "digital_spend": 0.1937,
+    "search_spend": 0.2571,
+    "social_spend": -0.4815
+  },
+  "attribution_pct": {
+    "tv_spend": 78.62,
+    "digital_spend": 24.46,
+    "search_spend": 16.26,
+    "social_spend": -19.34
+  },
+  "total_spend": {
+    "tv_spend": 708345.905,
+    "digital_spend": 517301.22000000003,
+    "search_spend": 259093.54999999996,
+    "social_spend": 164621.25500000003
+  }
+}
