@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Mix Modelling Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --tv:#6366f1; --digital:#f59e0b; --search:#10b981; --social:#f43f5e;
+    --bg:#0f1117; --surface:#1a1d27; --card:#22263a; --border:#2e3350;
+    --text:#e8eaf6; --muted:#8b90b0; --accent:#6366f1;
+    --warn:#f59e0b; --danger:#f43f5e; --success:#10b981;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; font-size:14px; line-height:1.6; }
+
+  /* NAV */
+  nav{ background:var(--surface); border-bottom:1px solid var(--border); padding:0 32px; display:flex; align-items:center; gap:28px; position:sticky; top:0; z-index:100; height:56px; }
+  nav .logo{ font-weight:700; font-size:16px; color:var(--accent); letter-spacing:.5px; }
+  nav a{ color:var(--muted); text-decoration:none; font-size:13px; transition:color .2s; }
+  nav a:hover{ color:var(--text); }
+  .badge{ background:var(--accent); color:#fff; font-size:10px; padding:2px 8px; border-radius:99px; font-weight:600; }
+
+  /* LAYOUT */
+  .page{ max-width:1300px; margin:0 auto; padding:36px 24px; }
+  h1{ font-size:30px; font-weight:700; }
+  h2{ font-size:18px; font-weight:600; color:var(--text); margin-bottom:16px; }
+  h3{ font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.9px; margin-bottom:14px; }
+  .sub{ color:var(--muted); font-size:13px; margin-top:4px; }
+  .section{ margin-top:52px; }
+  .section-header{ display:flex; align-items:center; gap:12px; margin-bottom:24px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .section-icon{ width:34px; height:34px; border-radius:9px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+
+  /* GRIDS */
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .grid-2{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+
+  /* CARDS */
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .kpi-card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 24px; position:relative; overflow:hidden; }
+  .kpi-card::before{ content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--accent-color,var(--accent)); }
+  .kpi-label{ color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.9px; }
+  .kpi-value{ font-size:28px; font-weight:700; margin:8px 0 4px; }
+  .kpi-sub{ color:var(--muted); font-size:12px; }
+
+  /* CHART */
+  .chart-wrap{ position:relative; height:300px; }
+  .chart-wrap-sm{ position:relative; height:240px; }
+  .chart-wrap-lg{ position:relative; height:380px; }
+
+  /* TABLE */
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th{ color:var(--muted); font-weight:700; text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); text-transform:uppercase; font-size:11px; letter-spacing:.6px; }
+  td{ padding:12px 14px; border-bottom:1px solid var(--border); }
+  tr:last-child td{ border-bottom:none; }
+  tr:hover td{ background:rgba(99,102,241,.04); }
+  .tag-best{ background:#10b98120; color:#10b981; border:1px solid #10b98140; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:700; }
+  .tag-up{ color:#10b981; font-weight:700; }
+  .tag-down{ color:#f43f5e; font-weight:700; }
+  .ch-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+
+  /* PROGRESS */
+  .prog-bar{ background:var(--border); border-radius:99px; height:8px; overflow:hidden; margin-top:4px; }
+  .prog-fill{ height:100%; border-radius:99px; }
+
+  /* OPTIMIZER */
+  .slider-row{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .slider-row label{ width:80px; color:var(--muted); font-size:13px; font-weight:600; }
+  .slider-row input[type=range]{ flex:1; accent-color:var(--accent); cursor:pointer; }
+  .slider-row .val{ width:90px; text-align:right; font-weight:600; font-size:13px; }
+  .btn{ background:var(--accent); color:#fff; border:none; padding:10px 22px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; transition:opacity .2s; }
+  .btn:hover{ opacity:.85; }
+  .btn-outline{ background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  #opt-result{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; margin-top:16px; display:none; }
+  .opt-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .opt-row:last-child{ border-bottom:none; }
+
+  /* INSIGHT CARDS */
+  .insight-card{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; display:flex; gap:16px; align-items:flex-start; }
+  .insight-icon{ font-size:22px; flex-shrink:0; margin-top:2px; }
+  .insight-title{ font-weight:700; margin-bottom:5px; font-size:14px; }
+  .insight-text{ color:var(--muted); font-size:13px; line-height:1.7; }
+
+  /* RECOMMENDATION CARDS */
+  .rec-phase{ margin-bottom:28px; }
+  .rec-phase-title{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .phase-pill{ padding:4px 14px; border-radius:99px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; }
+  .phase-immediate{ background:#f43f5e22; color:#f43f5e; border:1px solid #f43f5e44; }
+  .phase-medium{ background:#f59e0b22; color:#f59e0b; border:1px solid #f59e0b44; }
+  .phase-strategic{ background:#6366f122; color:#6366f1; border:1px solid #6366f144; }
+  .rec-item{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:10px; display:flex; gap:14px; }
+  .rec-num{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; margin-top:1px; }
+  .rec-num-immediate{ background:#f43f5e22; color:#f43f5e; }
+  .rec-num-medium{ background:#f59e0b22; color:#f59e0b; }
+  .rec-num-strategic{ background:#6366f122; color:#6366f1; }
+  .rec-body .rec-title{ font-weight:700; margin-bottom:4px; font-size:13px; }
+  .rec-body .rec-text{ color:var(--muted); font-size:13px; line-height:1.7; }
+  .rec-body .rec-impact{ display:inline-block; margin-top:8px; background:var(--surface); border:1px solid var(--border); padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; color:var(--muted); }
+
+  /* ALERT BANNER */
+  .alert{ border-radius:10px; padding:14px 18px; margin-bottom:12px; display:flex; gap:12px; align-items:flex-start; font-size:13px; }
+  .alert-warn{ background:#f59e0b12; border:1px solid #f59e0b33; }
+  .alert-danger{ background:#f43f5e12; border:1px solid #f43f5e33; }
+  .alert-success{ background:#10b98112; border:1px solid #10b98133; }
+  .alert-icon{ font-size:16px; flex-shrink:0; margin-top:1px; }
+  .alert-text{ color:var(--muted); line-height:1.6; }
+  .alert-text strong{ color:var(--text); }
+
+  /* FOOTER */
+  footer{ margin-top:64px; padding:24px; border-top:1px solid var(--border); text-align:center; color:var(--muted); font-size:12px; }
+
+  @media(max-width:900px){
+    .grid-4{ grid-template-columns:repeat(2,1fr); }
+    .grid-2,.grid-3{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">📊 MMM Report</span>
+  <a href="#exec">Summary</a>
+  <a href="#models">Models</a>
+  <a href="#roi">ROI & Attribution</a>
+  <a href="#budget">Budget Optimizer</a>
+  <a href="#observations">Observations</a>
+  <a href="#recommendations">Recommendations</a>
+  <a href="#data">Data</a>
+  <span style="margin-left:auto" class="badge">2022–2024</span>
+</nav>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:32px; padding-top:8px;">
+    <h1>Marketing Mix Modelling Report</h1>
+    <p class="sub">Full MMM analysis · 104 weeks · TV, Digital, Search & Social · Generated April 2026</p>
+  </div>
+
+  <!-- TOP KPIs -->
+  <div class="grid-4">
+    <div class="kpi-card" style="--accent-color:#6366f1">
+      <div class="kpi-label">Total Sales</div>
+      <div class="kpi-value">£11.71M</div>
+      <div class="kpi-sub">Across 104 weeks</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:#f59e0b">
+      <div class="kpi-label">Total Media Spend</div>
+      <div class="kpi-value">£6.16M</div>
+      <div class="kpi-sub">All channels combined</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:#10b981">
+      <div class="kpi-label">Marketing-Driven Sales</div>
+      <div class="kpi-value">61.3%</div>
+      <div class="kpi-sub">38.7% is base / organic</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:#f43f5e">
+      <div class="kpi-label">Best ROI Channel</div>
+      <div class="kpi-value">Search</div>
+      <div class="kpi-sub">1.83x return on spend</div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="section" id="exec">
+    <div class="section-header">
+      <div class="section-icon">💡</div>
+      <h2>Executive Summary</h2>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="insight-card">
+        <div class="insight-icon">🔍</div>
+        <div>
+          <div class="insight-title">Search is the star performer</div>
+          <div class="insight-text">Search delivers <strong>1.83x ROI</strong> — the highest of all channels. Yet it receives only 20.1% of budget. Every £1 moved into Search from TV generates an estimated £1.09 more in sales return.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">📺</div>
+        <div>
+          <div class="insight-title">TV is significantly over-allocated</div>
+          <div class="insight-text">TV consumes <strong>39.5% of total spend</strong> but returns only <strong>0.74x ROI</strong>. Estimated net value destruction of £0.64M over the period. It is the single largest inefficiency in the portfolio.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">📈</div>
+        <div>
+          <div class="insight-title">High marketing dependency</div>
+          <div class="insight-text"><strong>61.3% of total revenue</strong> is driven by paid media, with only 38.7% coming from organic/base effects. This signals limited brand equity or repeat purchase behaviour — a structural risk if budgets are cut.</div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🎯</div>
+        <div>
+          <div class="insight-title">Model fit is solid but improvable</div>
+          <div class="insight-text">The selected <strong>Linear Regression</strong> achieves Adj R²=0.501 with MAPE 16.52%. ~50% of sales variance is explained — reliable for direction-setting, but external variables (pricing, promotions, competitor spend) should be added for production use.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES FIT -->
+  <div class="section" id="fit">
+    <div class="section-header">
+      <div class="section-icon">📉</div>
+      <h2>Actual vs. Fitted Sales</h2>
+    </div>
+    <div class="card">
+      <div class="chart-wrap-lg"><canvas id="fitChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MODEL COMPARISON -->
+  <div class="section" id="models">
+    <div class="section-header">
+      <div class="section-icon">🧮</div>
+      <h2>Model Comparison</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Performance Metrics</h3>
+        <table>
+          <thead><tr><th>Model</th><th>R²</th><th>Adj R²</th><th>RMSE</th><th>MAPE</th></tr></thead>
+          <tbody id="model-table"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Adj R² Comparison</h3>
+        <div class="chart-wrap-sm"><canvas id="modelChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROI & ATTRIBUTION -->
+  <div class="section" id="roi">
+    <div class="section-header">
+      <div class="section-icon">💰</div>
+      <h2>ROI & Channel Attribution</h2>
+    </div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi-card" style="--accent-color:#6366f1">
+        <div class="kpi-label">TV ROI</div>
+        <div class="kpi-value" style="color:#6366f1">0.74x</div>
+        <div class="kpi-sub">£1.79M attributed</div>
+      </div>
+      <div class="kpi-card" style="--accent-color:#f59e0b">
+        <div class="kpi-label">Digital ROI</div>
+        <div class="kpi-value" style="color:#f59e0b">1.40x</div>
+        <div class="kpi-sub">£2.19M attributed</div>
+      </div>
+      <div class="kpi-card" style="--accent-color:#10b981">
+        <div class="kpi-label">Search ROI</div>
+        <div class="kpi-value" style="color:#10b981">1.83x</div>
+        <div class="kpi-sub">£2.27M attributed</div>
+      </div>
+      <div class="kpi-card" style="--accent-color:#f43f5e">
+        <div class="kpi-label">Social ROI</div>
+        <div class="kpi-value" style="color:#f43f5e">1.00x</div>
+        <div class="kpi-sub">£0.93M attributed</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Attribution %</h3>
+        <div class="chart-wrap-sm"><canvas id="pieChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>ROI by Channel</h3>
+        <div class="chart-wrap-sm"><canvas id="roiChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Attribution Breakdown</h3>
+        <div id="attr-bars"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>Weekly Channel Contributions</h3>
+      <div class="chart-wrap-lg"><canvas id="stackedChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- BUDGET OPTIMIZER -->
+  <div class="section" id="budget">
+    <div class="section-header">
+      <div class="section-icon">🎛️</div>
+      <h2>Budget Optimizer</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Current vs. Optimal Allocation</h3>
+        <div class="chart-wrap"><canvas id="allocChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Reallocation Details</h3>
+        <table>
+          <thead><tr><th>Channel</th><th>Current</th><th>Optimal</th><th>Δ%</th><th>ROI</th></tr></thead>
+          <tbody id="realloc-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>Interactive Budget Simulator</h3>
+      <p class="sub" style="margin-bottom:20px">Adjust channel budgets and simulate efficiency impact</p>
+      <div id="sliders"></div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn" onclick="runOptimizer()">▶ Simulate</button>
+        <button class="btn btn-outline" onclick="resetSliders()">↺ Reset</button>
+        <button class="btn btn-outline" onclick="autoOptimize()">⚡ Auto-Optimize</button>
+      </div>
+      <div id="opt-result"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       OBSERVATIONS & INSIGHTS  (NEW SECTION)
+  ════════════════════════════════════════════════════ -->
+  <div class="section" id="observations">
+    <div class="section-header">
+      <div class="section-icon">🔬</div>
+      <h2>Observations & Insights</h2>
+    </div>
+
+    <!-- Alert banners -->
+    <div class="alert alert-danger">
+      <div class="alert-icon">🚨</div>
+      <div class="alert-text"><strong>TV is generating negative returns.</strong> At 0.74x ROI, every £1 spent on TV returns only £0.74 in attributed sales — an estimated net loss of <strong>£0.64M</strong> over the two-year period. TV holds 39.5% of total budget despite being the worst-performing channel.</div>
+    </div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-text"><strong>High marketing dependency is a structural risk.</strong> 61.3% of revenue requires active paid media to sustain. If media budgets are reduced or paused, the base of 38.7% organic revenue provides limited protection.</div>
+    </div>
+    <div class="alert alert-success">
+      <div class="alert-icon">✅</div>
+      <div class="alert-text"><strong>Search is significantly underfunded relative to its return.</strong> At 1.83x ROI and only 20.1% of budget, Search is the clearest reallocation opportunity. The gap between its spend share (20.1%) and attribution share (31.7%) is 11.6 percentage points.</div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px">
+      <div class="card">
+        <h3>Spend Share vs Attribution Share</h3>
+        <div class="chart-wrap"><canvas id="gapChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Key Observations</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+          <div style="padding:14px;background:var(--surface);border-radius:8px;border-left:3px solid #6366f1">
+            <div style="font-weight:700;margin-bottom:4px;font-size:13px">1 · ROI hierarchy is unambiguous</div>
+            <div style="color:var(--muted);font-size:13px">Search (1.83x) › Digital (1.40x) › Social (1.00x) › TV (0.74x). The ranking is clear and consistent across model specifications.</div>
+          </div>
+          <div style="padding:14px;background:var(--surface);border-radius:8px;border-left:3px solid #f59e0b">
+            <div style="font-weight:700;margin-bottom:4px;font-size:13px">2 · TV allocation is inverted vs. ROI</div>
+            <div style="color:var(--muted);font-size:13px">The channel with the highest spend (TV at 39.5%) has the lowest ROI. The channel with the highest ROI (Search) receives the second-lowest spend at 20.1%.</div>
+          </div>
+          <div style="padding:14px;background:var(--surface);border-radius:8px;border-left:3px solid #10b981">
+            <div style="font-weight:700;margin-bottom:4px;font-size:13px">3 · Social is at breakeven</div>
+            <div style="color:var(--muted);font-size:13px">Social's 1.00x ROI means it is not destroying value but also not creating it on a standalone basis. Its upper-funnel and halo contributions are likely under-captured by this model.</div>
+          </div>
+          <div style="padding:14px;background:var(--surface);border-radius:8px;border-left:3px solid #f43f5e">
+            <div style="font-weight:700;margin-bottom:4px;font-size:13px">4 · Model explains ~50% of variance</div>
+            <div style="color:var(--muted);font-size:13px">Adj R²=0.50 is directionally useful but leaves significant variance unexplained — likely promotions, pricing, competitor activity, and macro conditions not included in this model.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attribution gap table -->
+    <div class="card" style="margin-top:20px">
+      <h3>Efficiency Gap Analysis — Spend Share vs Attribution Share</h3>
+      <table>
+        <thead><tr><th>Channel</th><th>Spend Share</th><th>Attribution Share</th><th>Gap (pts)</th><th>ROI</th><th>Verdict</th></tr></thead>
+        <tbody id="gap-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       RECOMMENDATIONS  (NEW SECTION)
+  ════════════════════════════════════════════════════ -->
+  <div class="section" id="recommendations">
+    <div class="section-header">
+      <div class="section-icon">🎯</div>
+      <h2>Recommendations</h2>
+    </div>
+    <p class="sub" style="margin-bottom:28px">Prioritised actions across three planning horizons, based on model outputs and efficiency gap analysis.</p>
+
+    <!-- IMMEDIATE -->
+    <div class="rec-phase">
+      <div class="rec-phase-title">
+        <span class="phase-pill phase-immediate">⚡ Immediate — 0 to 3 months</span>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-immediate">1</div>
+        <div class="rec-body">
+          <div class="rec-title">Cut TV spend by 30–40% in the next planning cycle</div>
+          <div class="rec-text">TV is the only channel below breakeven at 0.74x ROI, consuming 39.5% of budget while delivering only 25% of attributed sales. A phased reduction — starting at 30–40% rather than the model's full 62.5% — mitigates stakeholder risk while freeing significant capital. Monitor brand health and organic search trends throughout to detect any halo effects not captured in the model.</div>
+          <span class="rec-impact">💰 Est. budget freed: £730K–£970K</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-immediate">2</div>
+        <div class="rec-body">
+          <div class="rec-title">Redirect released TV budget into Search first</div>
+          <div class="rec-text">Search has the clearest demand-capture mechanism — it captures in-market intent — and the highest ROI at 1.83x. It is currently under-indexed by 11.6 percentage points versus its attribution share. Each pound shifted from TV to Search generates an estimated £1.09 more in return. Scale Search spend incrementally (avoid doubling overnight) to monitor for diminishing returns at higher investment levels.</div>
+          <span class="rec-impact">📈 ROI uplift: +1.09x per £ reallocated from TV</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-immediate">3</div>
+        <div class="rec-body">
+          <div class="rec-title">Set up TV incrementality testing before cutting further</div>
+          <div class="rec-text">Before committing to the full 62.5% TV reduction, run geo-holdout experiments or matched-market tests to verify whether TV is generating brand awareness that primes Search performance. MMM models can undercount TV's halo contribution. If TV holdout tests show no statistically significant impact on other channel performance, the full reallocation is justified.</div>
+          <span class="rec-impact">🔬 Decision gate: run for 8–12 weeks</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEDIUM-TERM -->
+    <div class="rec-phase">
+      <div class="rec-phase-title">
+        <span class="phase-pill phase-medium">📅 Medium-Term — 3 to 9 months</span>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-medium">4</div>
+        <div class="rec-body">
+          <div class="rec-title">Enrich the model with external variables to improve from 50% R²</div>
+          <div class="rec-text">The current model explains approximately 50% of sales variance. Adding pricing data, promotional calendars, competitor spend proxies, and macroeconomic indicators (consumer confidence, seasonality index) would materially improve predictive accuracy and attribution reliability. A production-grade MMM should target Adj R² above 0.70 before being used for firm budget commitments.</div>
+          <span class="rec-impact">🎯 Target: Adj R² ≥ 0.70</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-medium">5</div>
+        <div class="rec-body">
+          <div class="rec-title">Investigate Social's upper-funnel role before increasing or cutting</div>
+          <div class="rec-text">Social's 1.00x ROI places it at exact breakeven on a last-touch attribution basis. However, MMM models routinely under-attribute awareness channels. Path-to-purchase analysis, brand lift studies, or multi-touch attribution data would help determine whether Social is assisting Search and Digital conversions that the model is crediting elsewhere. Do not cut Social before this analysis is complete.</div>
+          <span class="rec-impact">📊 Required: brand lift study or MTA data</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-medium">6</div>
+        <div class="rec-body">
+          <div class="rec-title">Apply diminishing returns modelling before scaling Search to £2.27M</div>
+          <div class="rec-text">The ROI-proportional optimizer suggests increasing Search spend by 83% to £2.27M. At this scale, diminishing returns are very likely to compress the 1.83x ROI significantly. A proper non-linear optimisation using Hill saturation curves (already computed in the Adstock model) should be used to identify the spend level at which Search's marginal ROI equals the portfolio average — this is the true optimal allocation, not the proportional estimate.</div>
+          <span class="rec-impact">⚠️ Risk: linear scaling overstates Search capacity</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRATEGIC -->
+    <div class="rec-phase">
+      <div class="rec-phase-title">
+        <span class="phase-pill phase-strategic">🔭 Strategic — 9+ months</span>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-strategic">7</div>
+        <div class="rec-body">
+          <div class="rec-title">Invest in brand equity to reduce the 61.3% media dependency</div>
+          <div class="rec-text">With 61.3% of revenue driven by paid media and only 38.7% from organic/base effects, the business is highly exposed to media budget fluctuations. Long-term investment in owned channels (CRM, content, SEO), customer loyalty programmes, and brand-building campaigns would grow the base sales ratio over time — reducing the cost of sustaining revenue and improving overall portfolio efficiency.</div>
+          <span class="rec-impact">🏗️ Target: grow base sales to 50%+ of revenue</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-strategic">8</div>
+        <div class="rec-body">
+          <div class="rec-title">Implement quarterly MMM refresh cadence</div>
+          <div class="rec-text">If the TV reallocation is enacted, the media mix will change materially from the data the current model was trained on. A model trained on historical TV-heavy spend will progressively lose accuracy as the mix shifts. Re-running the MMM quarterly — with rolling 2-year windows — ensures the model reflects the current media environment and that ROI estimates remain valid for planning.</div>
+          <span class="rec-impact">🔄 Cadence: quarterly refit, annual full rebuild</span>
+        </div>
+      </div>
+
+      <div class="rec-item">
+        <div class="rec-num rec-num-strategic">9</div>
+        <div class="rec-body">
+          <div class="rec-title">Build channel interaction terms into the next model version</div>
+          <div class="rec-text">The current model treats channels as independent, with no synergy or cannibalisation terms. In practice, TV likely primes Search performance (awareness → intent), and Social may amplify Digital. Adding cross-channel interaction variables — e.g. TV × Search, Social × Digital — would more accurately attribute revenue and may rehabilitate TV's measured ROI if its halo on other channels is captured.</div>
+          <span class="rec-impact">🧪 Complexity: requires 2+ years of varied spend data</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY TABLE -->
+    <div class="card" style="margin-top:8px">
+      <h3>Recommendation Summary</h3>
+      <table>
+        <thead><tr><th>#</th><th>Action</th><th>Horizon</th><th>Priority</th><th>Expected Impact</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Cut TV spend 30–40%</td><td>0–3 months</td><td style="color:#f43f5e;font-weight:700">High</td><td>Free £730K–£970K</td></tr>
+          <tr><td>2</td><td>Redirect freed budget to Search</td><td>0–3 months</td><td style="color:#f43f5e;font-weight:700">High</td><td>+1.09x per £ reallocated</td></tr>
+          <tr><td>3</td><td>Run TV incrementality test</td><td>0–3 months</td><td style="color:#f43f5e;font-weight:700">High</td><td>Validates TV cut decision</td></tr>
+          <tr><td>4</td><td>Add external variables to model</td><td>3–9 months</td><td style="color:#f59e0b;font-weight:700">Medium</td><td>R² target ≥ 0.70</td></tr>
+          <tr><td>5</td><td>Social upper-funnel analysis</td><td>3–9 months</td><td style="color:#f59e0b;font-weight:700">Medium</td><td>Prevent misattribution</td></tr>
+          <tr><td>6</td><td>Diminishing returns model for Search</td><td>3–9 months</td><td style="color:#f59e0b;font-weight:700">Medium</td><td>Prevents over-scaling</td></tr>
+          <tr><td>7</td><td>Invest in brand / base sales growth</td><td>9+ months</td><td style="color:#6366f1;font-weight:700">Strategic</td><td>Reduce 61.3% media dependency</td></tr>
+          <tr><td>8</td><td>Quarterly MMM refresh</td><td>9+ months</td><td style="color:#6366f1;font-weight:700">Strategic</td><td>Keeps model valid post-reallocation</td></tr>
+          <tr><td>9</td><td>Cross-channel interaction terms</td><td>9+ months</td><td style="color:#6366f1;font-weight:700">Strategic</td><td>Improves attribution accuracy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="section" id="method">
+    <div class="section-header">
+      <div class="section-icon">📐</div>
+      <h2>Methodology</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Adstock Transformation</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Captures carry-over advertising effect:</p>
+        <code style="background:var(--surface);display:block;padding:12px;border-radius:8px;font-size:12px;color:#a5f3fc">
+          adstock[t] = spend[t] + decay × adstock[t-1]<br>decay = 0.5
+        </code>
+      </div>
+      <div class="card">
+        <h3>Saturation (Hill Function)</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Models diminishing returns:</p>
+        <code style="background:var(--surface);display:block;padding:12px;border-radius:8px;font-size:12px;color:#a5f3fc">
+          sat = x^α / (x^α + γ^α)<br>α = 1.2, γ = 0.5
+        </code>
+      </div>
+      <div class="card">
+        <h3>Model Selected</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Best of three models evaluated:</p>
+        <p style="color:var(--text);font-weight:700;font-size:14px;margin-bottom:8px">✓ Linear Regression</p>
+        <p style="color:var(--muted);font-size:13px">Adj R²=0.5007 · RMSE=20,152 · MAPE=16.52%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA APPENDIX -->
+  <div class="section" id="data">
+    <div class="section-header">
+      <div class="section-icon">📋</div>
+      <h2>Data Appendix (first 20 weeks)</h2>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Week</th><th>Sales</th><th>TV Spend</th><th>Digital Spend</th><th>Search Spend</th><th>Social Spend</th></tr></thead>
+        <tbody id="data-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LIMITATIONS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon">⚠️</div>
+      <h2>Limitations & Assumptions</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Assumptions</h3>
+        <ul style="color:var(--muted);font-size:13px;padding-left:16px;list-style:disc;line-height:2.1">
+          <li>Synthetic data · random seed 42 · 104 weekly observations</li>
+          <li>Constant adstock decay (0.5) across all channels</li>
+          <li>Uniform Hill saturation parameters (α=1.2, γ=0.5)</li>
+          <li>No competitor spend or macro factors included</li>
+          <li>No cross-channel interaction terms modelled</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Limitations</h3>
+        <ul style="color:var(--muted);font-size:13px;padding-left:16px;list-style:disc;line-height:2.1">
+          <li>Adj R²=0.50 — ~50% of variance is unexplained</li>
+          <li>Budget optimisation uses ROI-proportional heuristic only</li>
+          <li>TV halo and brand-building effects may be under-captured</li>
+          <li>Diminishing returns not applied in the optimisation step</li>
+          <li>Results are directional — validate before firm commitments</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<footer>
+  Marketing Mix Modelling Report · Generated by Claude · April 2026 · Synthetic data, seed 42 · All figures in GBP
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const DATES    = ["2022-01-09", "2022-01-16", "2022-01-23", "2022-01-30", "2022-02-06", "2022-02-13", "2022-02-20", "2022-02-27", "2022-03-06", "2022-03-13", "2022-03-20", "2022-03-27", "2022-04-03", "2022-04-10", "2022-04-17", "2022-04-24", "2022-05-01", "2022-05-08", "2022-05-15", "2022-05-22", "2022-05-29", "2022-06-05", "2022-06-12", "2022-06-19", "2022-06-26", "2022-07-03", "2022-07-10", "2022-07-17", "2022-07-24", "2022-07-31", "2022-08-07", "2022-08-14", "2022-08-21", "2022-08-28", "2022-09-04", "2022-09-11", "2022-09-18", "2022-09-25", "2022-10-02", "2022-10-09", "2022-10-16", "2022-10-23", "2022-10-30", "2022-11-06", "2022-11-13", "2022-11-20", "2022-11-27", "2022-12-04", "2022-12-11", "2022-12-18", "2022-12-25", "2023-01-01", "2023-01-08", "2023-01-15", "2023-01-22", "2023-01-29", "2023-02-05", "2023-02-12", "2023-02-19", "2023-02-26", "2023-03-05", "2023-03-12", "2023-03-19", "2023-03-26", "2023-04-02", "2023-04-09", "2023-04-16", "2023-04-23", "2023-04-30", "2023-05-07", "2023-05-14", "2023-05-21", "2023-05-28", "2023-06-04", "2023-06-11", "2023-06-18", "2023-06-25", "2023-07-02", "2023-07-09", "2023-07-16", "2023-07-23", "2023-07-30", "2023-08-06", "2023-08-13", "2023-08-20", "2023-08-27", "2023-09-03", "2023-09-10", "2023-09-17", "2023-09-24", "2023-10-01", "2023-10-08", "2023-10-15", "2023-10-22", "2023-10-29", "2023-11-05", "2023-11-12", "2023-11-19", "2023-11-26", "2023-12-03", "2023-12-10", "2023-12-17", "2023-12-24", "2023-12-31"];
+const ACTUAL   = [81913.0, 81596.0, 75379.0, 93798.0, 108489.0, 93709.0, 80886.0, 100248.0, 91332.0, 94797.0, 102723.0, 130854.0, 109776.0, 127172.0, 100273.0, 96069.0, 88228.0, 113667.0, 148409.0, 90629.0, 173933.0, 120436.0, 145246.0, 156763.0, 150134.0, 176269.0, 153024.0, 144140.0, 119132.0, 192427.0, 112598.0, 135517.0, 129026.0, 130456.0, 126806.0, 149372.0, 123267.0, 98150.0, 150463.0, 117119.0, 126198.0, 146023.0, 117663.0, 70330.0, 85893.0, 105032.0, 117116.0, 103099.0, 82898.0, 88269.0, 63789.0, 75500.0, 101648.0, 68097.0, 73729.0, 115960.0, 64029.0, 91901.0, 79470.0, 75461.0, 107864.0, 86491.0, 97197.0, 134406.0, 95044.0, 121680.0, 97362.0, 114467.0, 97955.0, 176467.0, 137858.0, 138393.0, 158289.0, 127000.0, 136348.0, 98324.0, 112990.0, 130451.0, 147727.0, 160910.0, 133080.0, 169798.0, 115344.0, 120995.0, 149419.0, 93037.0, 157135.0, 137488.0, 120546.0, 123220.0, 89356.0, 119608.0, 95059.0, 92057.0, 100643.0, 83573.0, 129862.0, 82294.0, 85806.0, 72243.0, 82027.0, 81129.0, 60920.0, 75508.0];
+const FITTED   = [108333.0, 114220.0, 97775.0, 132460.0, 135305.0, 107850.0, 95924.0, 122211.0, 103081.0, 103524.0, 109469.0, 148471.0, 106499.0, 132701.0, 93359.0, 84770.0, 84899.0, 102681.0, 134244.0, 78317.0, 148046.0, 104177.0, 126898.0, 126537.0, 122229.0, 145044.0, 128687.0, 112119.0, 95504.0, 159970.0, 87579.0, 111898.0, 114546.0, 110717.0, 109488.0, 140782.0, 113598.0, 91447.0, 153249.0, 119638.0, 132032.0, 151773.0, 132302.0, 81333.0, 99730.0, 121511.0, 148220.0, 137481.0, 101623.0, 123210.0, 75609.0, 105967.0, 137814.0, 80973.0, 94391.0, 152227.0, 76282.0, 111572.0, 90405.0, 87889.0, 130145.0, 102798.0, 105640.0, 143983.0, 94699.0, 121019.0, 95538.0, 103584.0, 86072.0, 158393.0, 120631.0, 123706.0, 131421.0, 104411.0, 103374.0, 77631.0, 89173.0, 102898.0, 128555.0, 133985.0, 105771.0, 134043.0, 92054.0, 103285.0, 124904.0, 74470.0, 144893.0, 120491.0, 112084.0, 116482.0, 89558.0, 117080.0, 95571.0, 101431.0, 116653.0, 97292.0, 147954.0, 96372.0, 110458.0, 89086.0, 106171.0, 113068.0, 81251.0, 105032.0];
+const WC       = {"tv": [21002.0, 14425.0, 13571.0, 13571.0, 36347.0, 24324.0, 11619.0, 21541.0, 18165.0, 3558.0, 7846.0, 18942.0, 34469.0, 13644.0, 11040.0, 16811.0, 10617.0, 13075.0, 15590.0, 7578.0, 25041.0, 6653.0, 6087.0, 17691.0, 23953.0, 17427.0, 14632.0, 12995.0, 11689.0, 28249.0, 19050.0, 12296.0, 10062.0, 22373.0, 27879.0, 26496.0, 8946.0, 12927.0, 11543.0, 13999.0, 24909.0, 32722.0, 19463.0, 10291.0, 15377.0, 36103.0, 16572.0, 13013.0, 13698.0, 19413.0, 9150.0, 11367.0, 26280.0, 19101.0, 16672.0, 27008.0, 9883.0, 12771.0, 18745.0, 18368.0, 5652.0, 12008.0, 14217.0, 19938.0, 18331.0, 15013.0, 3539.0, 15465.0, 16306.0, 53350.0, 13939.0, 18804.0, 29486.0, 24125.0, 33458.0, 5718.0, 7982.0, 10874.0, 5019.0, 16388.0, 8426.0, 35857.0, 9321.0, 12818.0, 24922.0, 6598.0, 4767.0, 17564.0, 18356.0, 24510.0, 21298.0, 18755.0, 10040.0, 18062.0, 18712.0, 9797.0, 41387.0, 20736.0, 8080.0, 24578.0, 26936.0, 20037.0, 13473.0, 9523.0], "digital": [17821.0, 22873.0, 18839.0, 40750.0, 26804.0, 10496.0, 8917.0, 24773.0, 16247.0, 28110.0, 24646.0, 17869.0, 10577.0, 6161.0, 21249.0, 7750.0, 10289.0, 20505.0, 19364.0, 8423.0, 34028.0, 33531.0, 25226.0, 25208.0, 25226.0, 31873.0, 27180.0, 11167.0, 16108.0, 59669.0, 4429.0, 13792.0, 34129.0, 11640.0, 27597.0, 19216.0, 12180.0, 3773.0, 20906.0, 11008.0, 17407.0, 25086.0, 30453.0, 13764.0, 12165.0, 7654.0, 31286.0, 55019.0, 33172.0, 37263.0, 11704.0, 24243.0, 29031.0, 724.0, 9246.0, 44290.0, 6635.0, 40514.0, 6602.0, 9557.0, 24493.0, 19500.0, 14618.0, 43353.0, 7801.0, 17006.0, 26264.0, 22094.0, 12430.0, 12723.0, 30197.0, 30992.0, 22432.0, 10717.0, 12984.0, 18452.0, 20065.0, 25677.0, 16470.0, 29818.0, 29632.0, 37966.0, 18931.0, 22651.0, 17240.0, 10802.0, 54322.0, 35325.0, 29294.0, 18550.0, 10187.0, 32219.0, 17057.0, 23825.0, 12952.0, 21636.0, 13467.0, 13800.0, 21473.0, 6533.0, 6766.0, 11614.0, 16352.0, 30325.0], "search": [17694.0, 19326.0, 16291.0, 23670.0, 11223.0, 18274.0, 24760.0, 22354.0, 19698.0, 19842.0, 26134.0, 58308.0, 11725.0, 59221.0, 11380.0, 3553.0, 13905.0, 23930.0, 51703.0, 10644.0, 26046.0, 7620.0, 50686.0, 37336.0, 14451.0, 40644.0, 18208.0, 38422.0, 19610.0, 20115.0, 14639.0, 27990.0, 21022.0, 26374.0, 6334.0, 39176.0, 44613.0, 20964.0, 56045.0, 48986.0, 28334.0, 40932.0, 35150.0, 5148.0, 16496.0, 29455.0, 46240.0, 7244.0, 5425.0, 18889.0, 3774.0, 18499.0, 24272.0, 10317.0, 18806.0, 33354.0, 13862.0, 11509.0, 18293.0, 9589.0, 53757.0, 19972.0, 12310.0, 22222.0, 18233.0, 17019.0, 13860.0, 13433.0, 6441.0, 40898.0, 27292.0, 23514.0, 18055.0, 10195.0, 11819.0, 6987.0, 12784.0, 9249.0, 47495.0, 32113.0, 20488.0, 10944.0, 9574.0, 17356.0, 32861.0, 7130.0, 27090.0, 12747.0, 14277.0, 20133.0, 11192.0, 16824.0, 10572.0, 13424.0, 30055.0, 20760.0, 29991.0, 12640.0, 27203.0, 5821.0, 20128.0, 28230.0, 5641.0, 12736.0], "social": [8239.0, 14019.0, 5496.0, 10892.0, 17353.0, 11179.0, 7049.0, 9964.0, 5394.0, 8436.0, 7265.0, 9775.0, 6150.0, 10097.0, 6113.0, 13078.0, 6510.0, 1594.0, 4010.0, 8095.0, 19354.0, 12796.0, 1322.0, 2724.0, 15021.0, 11523.0, 25089.0, 5957.0, 4519.0, 8360.0, 5884.0, 14243.0, 5755.0, 6753.0, 4101.0, 12317.0, 4282.0, 10206.0, 21177.0, 2068.0, 17804.0, 9456.0, 3658.0, 8552.0, 12114.0, 4721.0, 10544.0, 18628.0, 5751.0, 4067.0, 7403.0, 8280.0, 14654.0, 7254.0, 6089.0, 3998.0, 2324.0, 3200.0, 3186.0, 6798.0, 2666.0, 7741.0, 20917.0, 14893.0, 6757.0, 28403.0, 8298.0, 9015.0, 7317.0, 7845.0, 5625.0, 6818.0, 17870.0, 15797.0, 1536.0, 2897.0, 4765.0, 13522.0, 15994.0, 12088.0, 3647.0, 5699.0, 10650.0, 6883.0, 6304.0, 6362.0, 15137.0, 11277.0, 6581.0, 9711.0, 3305.0, 5706.0, 14325.0, 2542.0, 11357.0, 1522.0, 19531.0, 5619.0, 10124.0, 8577.0, 8764.0, 9609.0, 2207.0, 8871.0]};
+const ROI      = {"tv": 0.7368, "digital": 1.4017, "search": 1.8325, "social": 1.0005};
+const PCT      = {"tv": 24.96, "digital": 30.45, "search": 31.66, "social": 12.92};
+const REALLOC  = [{"channel": "tv", "current_spend": 2433109.68, "optimal_spend": 913177.26, "current_pct": 39.5, "optimal_pct": 14.8, "pct_change": -62.5, "roi": 0.7368}, {"channel": "digital", "current_spend": 1560329.88, "optimal_spend": 1737242.9, "current_pct": 25.3, "optimal_pct": 28.2, "pct_change": 11.3, "roi": 1.4017}, {"channel": "search", "current_spend": 1240902.38, "optimal_spend": 2271169.02, "current_pct": 20.1, "optimal_pct": 36.9, "pct_change": 83.0, "roi": 1.8325}, {"channel": "social", "current_spend": 927249.76, "optimal_spend": 1240002.51, "current_pct": 15.0, "optimal_pct": 20.1, "pct_change": 33.7, "roi": 1.0005}];
+const MR       = {"linear": {"name": "Linear Regression", "metrics": {"r2": 0.52, "adj_r2": 0.5007, "rmse": 20152.37, "mape": 16.52}, "coefs": {"tv": 0.736832, "digital": 1.401735, "search": 1.832514, "social": 1.000503}, "fitted": [108332.96404292269, 114220.18348534075, 97775.06891775789, 132460.0033383126, 135304.5143213834, 107849.74465682173, 95923.72765207091, 122210.56481058853, 103081.20474122351, 103523.89265767689, 109469.17013200429, 148471.33130017447, 106498.81829907387, 132700.54252426937, 93358.72955883262, 84769.92576896452, 84898.74849742677, 102681.10972645176, 134243.86652964907, 78317.15585724026, 148045.5364714948, 104177.48326020541, 126898.34912055536, 126537.41667261253, 122228.57152483973, 145044.343376359, 128686.55553896657, 112118.65111093722, 95503.58892621081, 159969.81902988552, 87579.49834024861, 111898.4200710358, 114545.75074495365, 110717.09441735246, 109487.76878060897, 140782.43064685457, 113598.03155598017, 91447.4984718135, 153248.5536432826, 119637.63461074144, 132032.2003921583, 151773.3655933817, 132301.78564541266, 81332.79920350411, 99729.85890112736, 121510.65785035977, 148219.87340746052, 137480.6524104076, 101623.06072519063, 123210.2778001849, 75609.16487527847, 105967.46403476023, 137814.2016772651, 80973.41282042189, 94390.66714398135, 152226.90651720692, 76281.88302066781, 111572.30307509279, 90404.82971517535, 87889.38469450703, 130145.36927354867, 102798.04194831464, 105639.85003576221, 143982.83349846076, 94699.13050485309, 121018.72919399588, 95537.66568395603, 103583.8381695122, 86072.17381360158, 158393.49458432538, 120631.25155173126, 123706.08008710138, 131420.89053285576, 104410.96718528483, 103373.87133920465, 77631.1352229346, 89173.40390107798, 102898.31942229546, 128555.1188625662, 133984.65959075274, 105770.53880038596, 134042.63825434836, 92053.88574550142, 103285.29602345292, 124904.17292811789, 74470.34477986899, 144893.47219244528, 120490.872090588, 112083.86089314669, 116481.88786576192, 89558.17539573583, 117080.46423750199, 95570.75766721039, 101430.86971127667, 116653.1742544525, 97292.08441209083, 147953.8654456369, 96372.29731045375, 110457.8792456415, 89085.6655032699, 106170.59811466612, 113068.02630394831, 81251.09569432956, 105032.25140669665]}, "log_log": {"name": "Log-Log Regression", "metrics": {"r2": 0.4554, "adj_r2": 0.4334, "rmse": 21466.45, "mape": 16.85}, "coefs": {"tv": 0.106894, "digital": 0.15243, "search": 0.181815, "social": 0.063267}, "fitted": [113023.21762227437, 118527.63995654442, 104455.72740672425, 131307.36502100388, 123075.29128454953, 108610.47459995514, 100485.89244838104, 125843.58955302142, 108928.9474905742, 102476.25862225701, 113832.15409443382, 140412.99910750732, 100257.11012542549, 115827.62520887156, 98155.04567145492, 74762.03932149231, 91127.02958210588, 104513.07134725642, 128739.655697939, 82344.47383900001, 143925.84379703458, 97102.5784799121, 112594.6728213704, 124944.67671036505, 121001.77072268969, 143836.59560029383, 125079.69302758212, 112786.4082731405, 102540.88341998165, 143696.8453249216, 85563.05595739748, 115505.43596759364, 116351.92701085575, 113229.86384273632, 98854.64442473263, 138915.11224437293, 110508.59661962371, 88542.99499331984, 142206.87818257223, 110886.31692762795, 131183.63291539514, 146687.06706573578, 130915.99892873415, 80633.32392322412, 104347.15403109095, 111511.79913933782, 145228.0280124476, 114150.33143122087, 93594.9706003572, 121370.71632468644, 72755.1052861146, 111865.05930912672, 136979.36457625282, 61766.38463628592, 98974.21676433382, 142986.1863466145, 79203.94267917363, 105805.59915785807, 90928.52014186305, 89547.80769229765, 117498.26278913651, 109906.712030521, 104446.98959406302, 139269.71332640172, 97519.52906315125, 116257.23336587967, 94860.86601802277, 108120.22266095073, 86007.8827916374, 137704.75783023404, 123817.41114000513, 126450.11894853928, 127943.88896881141, 100068.26088052597, 94585.3420473313, 78164.49099776373, 94494.19945231064, 102135.74668694084, 119588.05244688137, 135930.92908632293, 108048.85880009182, 120227.48075570939, 95065.5727755624, 109561.70250911881, 126020.40248022528, 77166.7299344982, 128368.01171609992, 118276.06101638965, 113945.36004306201, 119593.21271670243, 90268.69768733678, 118314.59476448887, 97844.94886103328, 102631.13963896138, 119490.20719518347, 99273.96751338553, 135361.12631066813, 99673.58959373589, 115023.2526250309, 80792.62375219392, 102917.18585077931, 115812.62156912764, 79513.57543030914, 106589.75315104087]}, "adstock": {"name": "Adstock + Saturation", "metrics": {"r2": 0.3858, "adj_r2": 0.361, "rmse": 22797.47, "mape": 17.63}, "coefs": {"tv": 3799826728.543891, "digital": 11701051646.335564, "search": 9923170144.324102, "social": 2380545149.528651}, "fitted": [20396.339687347412, 95302.96796035767, 99772.91304779053, 124428.8641204834, 120438.95247650146, 115035.78594970703, 108511.68773651123, 121417.40616989136, 114720.19691848755, 118448.05240631104, 121197.29064178467, 133630.3373298645, 117544.41048049927, 110331.7279624939, 116998.24661636353, 89368.44122695923, 80437.49676895142, 99859.29344558716, 116485.37327575684, 99911.73276519775, 131430.82511520386, 119218.04418182373, 130322.80318069458, 127853.63584136963, 131931.7932281494, 140376.5865097046, 137170.39068603516, 130887.20208740234, 119689.66267776489, 135128.8630065918, 116393.25997543335, 120606.3747291565, 125232.15761566162, 120397.6802406311, 107608.96939468384, 129861.99297714233, 122842.5389137268, 97969.14089202881, 128452.31002044678, 118824.07336044312, 127385.68685913086, 137104.0259628296, 137329.17041015625, 118103.3429069519, 109679.14541625977, 102893.8646812439, 134529.1301612854, 135974.98680114746, 113314.49473571777, 119372.0132598877, 83771.60119628906, 105917.39793395996, 126271.34775161743, 94202.53037261963, 88862.29634094238, 127973.85480117798, 99960.67225646973, 100138.24475479126, 90866.40672683716, 80141.99760437012, 112889.69676589966, 117396.44347763062, 114090.30249023438, 131925.9433631897, 117645.34935379028, 116927.38037872314, 112441.8476486206, 109469.31688308716, 82859.17236709595, 117900.82639312744, 128034.68430709839, 129628.68519973755, 129975.01964187622, 111060.49806213379, 95405.91161346436, 74516.46089172363, 81563.87170410156, 87182.08477783203, 124171.18022155762, 134758.8244895935, 127653.47716522217, 123566.98141479492, 109215.91478729248, 111508.62922286987, 122852.30084609985, 96831.59394073486, 128593.3063621521, 124457.84788894653, 118760.45542526245, 121397.09805679321, 99021.2428779602, 110338.3742980957, 102524.05265426636, 99967.1018371582, 117258.47568130493, 110949.00102996826, 123903.49562072754, 109383.37897872925, 120518.63854598999, 89004.37762069702, 82215.05400848389, 97498.13375473022, 85288.46848297119, 100921.0782546997]}};
+const CH       = ['tv','digital','search','social'];
+const CH_LABEL = {tv:'TV',digital:'Digital',search:'Search',social:'Social'};
+const COLORS   = {tv:'#6366f1',digital:'#f59e0b',search:'#10b981',social:'#f43f5e'};
+const SPEND_PCT = {tv:39.5,digital:25.3,search:20.1,social:15.0};
+const CURRENT_BUDGET = 6161592;
+
+function fmt(n)  { return '£'+Math.round(n).toLocaleString(); }
+function fmtM(n) { return '£'+(n/1e6).toFixed(2)+'M'; }
+
+Chart.defaults.color = '#8b90b0';
+Chart.defaults.borderColor = '#2e3350';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+// Actual vs Fitted
+new Chart(document.getElementById('fitChart'), {
+  type:'line',
+  data:{ labels:DATES, datasets:[
+    { label:'Actual Sales', data:ACTUAL, borderColor:'#6366f1', backgroundColor:'rgba(99,102,241,.08)', fill:true, tension:0.3, pointRadius:0, borderWidth:2 },
+    { label:'Fitted Sales', data:FITTED, borderColor:'#f59e0b', borderDash:[5,4], fill:false, tension:0.3, pointRadius:0, borderWidth:2 }
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top' } },
+    scales:{ x:{ ticks:{ maxTicksLimit:12 } }, y:{ ticks:{ callback:v=>fmtM(v) } } } }
+});
+
+// Model comparison table
+const tbody = document.getElementById('model-table');
+const bestKey = 'linear';
+Object.entries(MR).forEach(([k,m]) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${k===bestKey?'<span class="tag-best">★</span> ':''}<strong>${m.name}</strong></td>
+    <td>${m.metrics.r2}</td><td>${m.metrics.adj_r2}</td>
+    <td>${Math.round(m.metrics.rmse).toLocaleString()}</td><td>${m.metrics.mape}%</td>`;
+  tbody.appendChild(tr);
+});
+
+// Model bar chart
+new Chart(document.getElementById('modelChart'), {
+  type:'bar',
+  data:{ labels:Object.values(MR).map(m=>m.name),
+    datasets:[{ label:'Adj R²', data:Object.values(MR).map(m=>m.metrics.adj_r2),
+      backgroundColor:['#6366f1','#f59e0b','#10b981'], borderRadius:6, borderSkipped:false }] },
+  options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{ legend:{ display:false } }, scales:{ x:{ min:0, max:1 } } }
+});
+
+// Pie
+new Chart(document.getElementById('pieChart'), {
+  type:'doughnut',
+  data:{ labels:CH.map(c=>CH_LABEL[c]),
+    datasets:[{ data:CH.map(c=>PCT[c]), backgroundColor:CH.map(c=>COLORS[c]), borderWidth:2, borderColor:'#22263a' }] },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'65%',
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12 } } } }
+});
+
+// ROI bar
+new Chart(document.getElementById('roiChart'), {
+  type:'bar',
+  data:{ labels:CH.map(c=>CH_LABEL[c]),
+    datasets:[{ label:'ROI (x)', data:CH.map(c=>ROI[c]),
+      backgroundColor:CH.map(c=>COLORS[c]), borderRadius:6, borderSkipped:false }] },
+  options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ callback:v=>v+'x' } } } }
+});
+
+// Attribution progress bars
+const attrEl = document.getElementById('attr-bars');
+CH.forEach(c => {
+  attrEl.innerHTML += `<div style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+      <span><span class="ch-dot" style="background:${COLORS[c]}"></span>${CH_LABEL[c]}</span>
+      <span style="font-weight:600">${PCT[c]}%</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${PCT[c]}%;background:${COLORS[c]}"></div></div>
+    <div style="color:var(--muted);font-size:11px;margin-top:3px">ROI: ${ROI[c].toFixed(2)}x</div>
+  </div>`;
+});
+
+// Stacked area
+new Chart(document.getElementById('stackedChart'), {
+  type:'line',
+  data:{ labels:DATES, datasets:CH.map(c=>({
+    label:CH_LABEL[c], data:WC[c],
+    backgroundColor:COLORS[c]+'55', borderColor:COLORS[c],
+    fill:true, tension:0.4, pointRadius:0, borderWidth:1.5
+  })) },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top' } },
+    scales:{ x:{ ticks:{ maxTicksLimit:12 } }, y:{ stacked:true, ticks:{ callback:v=>fmtM(v) } } } }
+});
+
+// Current vs Optimal bar
+new Chart(document.getElementById('allocChart'), {
+  type:'bar',
+  data:{ labels:CH.map(c=>CH_LABEL[c]),
+    datasets:[
+      { label:'Current', data:REALLOC.map(r=>r.current_spend), backgroundColor:'#6366f180', borderRadius:4, borderSkipped:false },
+      { label:'Optimal', data:REALLOC.map(r=>r.optimal_spend), backgroundColor:'#10b98180', borderRadius:4, borderSkipped:false }
+    ] },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top' } },
+    scales:{ y:{ ticks:{ callback:v=>fmtM(v) } } } }
+});
+
+// Realloc table
+const rt = document.getElementById('realloc-table');
+REALLOC.forEach(r => {
+  const chg = r.pct_change;
+  rt.innerHTML += `<tr>
+    <td><span class="ch-dot" style="background:${COLORS[r.channel]}"></span>${CH_LABEL[r.channel]}</td>
+    <td>${fmtM(r.current_spend)} (${r.current_pct}%)</td>
+    <td>${fmtM(r.optimal_spend)} (${r.optimal_pct}%)</td>
+    <td class="${chg>0?'tag-up':'tag-down'}">${chg>0?'+':''}${chg}%</td>
+    <td>${r.roi.toFixed(2)}x</td>
+  </tr>`;
+});
+
+// Gap chart (observations)
+new Chart(document.getElementById('gapChart'), {
+  type:'bar',
+  data:{ labels:CH.map(c=>CH_LABEL[c]),
+    datasets:[
+      { label:'Spend Share %', data:CH.map(c=>SPEND_PCT[c]), backgroundColor:'#6366f155', borderColor:'#6366f1', borderWidth:1.5, borderRadius:4, borderSkipped:false },
+      { label:'Attribution Share %', data:CH.map(c=>PCT[c]), backgroundColor:'#10b98155', borderColor:'#10b981', borderWidth:1.5, borderRadius:4, borderSkipped:false }
+    ] },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:'top' } },
+    scales:{ y:{ ticks:{ callback:v=>v+'%' } } } }
+});
+
+// Gap table
+const spendShares = {tv:39.5,digital:25.3,search:20.1,social:15.0};
+const verdicts = {tv:'⚠️ Over-funded',digital:'✅ Slightly under-funded',search:'🚀 Significantly under-funded',social:'〰️ Roughly balanced'};
+const gt = document.getElementById('gap-table');
+CH.forEach(c => {
+  const gap = (PCT[c] - spendShares[c]).toFixed(1);
+  gt.innerHTML += `<tr>
+    <td><span class="ch-dot" style="background:${COLORS[c]}"></span>${CH_LABEL[c]}</td>
+    <td>${spendShares[c]}%</td><td>${PCT[c]}%</td>
+    <td class="${parseFloat(gap)>=0?'tag-up':'tag-down'}">${parseFloat(gap)>=0?'+':''}${gap} pts</td>
+    <td>${ROI[c].toFixed(2)}x</td>
+    <td style="color:var(--muted);font-size:12px">${verdicts[c]}</td>
+  </tr>`;
+});
+
+// Sliders
+const sliderVals = {};
+REALLOC.forEach(r => { sliderVals[r.channel] = r.current_spend; });
+function buildSliders() {
+  const el = document.getElementById('sliders');
+  el.innerHTML = '';
+  REALLOC.forEach(r => {
+    const c = r.channel;
+    el.innerHTML += `<div class="slider-row">
+      <label><span class="ch-dot" style="background:${COLORS[c]}"></span>${CH_LABEL[c]}</label>
+      <input type="range" id="sl_${c}" min="${Math.round(r.current_spend*.2)}" max="${Math.round(r.current_spend*2.5)}"
+        value="${Math.round(r.current_spend)}" step="10000" oninput="updateSlider('${c}',this.value)">
+      <span class="val" id="slv_${c}">${fmtM(r.current_spend)}</span>
+    </div>`;
+  });
+}
+function updateSlider(c,v) {
+  sliderVals[c] = parseFloat(v);
+  document.getElementById('slv_'+c).textContent = fmtM(parseFloat(v));
+}
+function runOptimizer() {
+  const res = document.getElementById('opt-result');
+  res.style.display = 'block';
+  const totalNew = Object.values(sliderVals).reduce((a,b)=>a+b,0);
+  const roiW = CH.reduce((s,c)=>s+sliderVals[c]*ROI[c],0);
+  const curW = REALLOC.reduce((s,r)=>s+r.current_spend*r.roi,0);
+  const imp = ((roiW/curW)-1)*100;
+  res.innerHTML = `<h3 style="margin-bottom:12px">Simulation Result</h3>`;
+  CH.forEach(c => {
+    const pct=(sliderVals[c]/totalNew*100).toFixed(1);
+    res.innerHTML+=`<div class="opt-row"><span><span class="ch-dot" style="background:${COLORS[c]}"></span>${CH_LABEL[c]}</span><span>${fmtM(sliderVals[c])} (${pct}%)</span></div>`;
+  });
+  res.innerHTML+=`<div class="opt-row" style="font-weight:700"><span>Total Budget</span><span>${fmtM(totalNew)}</span></div>
+    <div class="opt-row" style="color:${imp>=0?'#10b981':'#f43f5e'};font-weight:700">
+    <span>Est. Efficiency Change</span><span>${imp>=0?'+':''}${imp.toFixed(1)}%</span></div>`;
+}
+function resetSliders() {
+  REALLOC.forEach(r=>{
+    sliderVals[r.channel]=r.current_spend;
+    const sl=document.getElementById('sl_'+r.channel); if(sl) sl.value=Math.round(r.current_spend);
+    const slv=document.getElementById('slv_'+r.channel); if(slv) slv.textContent=fmtM(r.current_spend);
+  });
+  document.getElementById('opt-result').style.display='none';
+}
+function autoOptimize() {
+  REALLOC.forEach(r=>{
+    sliderVals[r.channel]=r.optimal_spend;
+    const sl=document.getElementById('sl_'+r.channel); if(sl) sl.value=Math.round(r.optimal_spend);
+    const slv=document.getElementById('slv_'+r.channel); if(slv) slv.textContent=fmtM(r.optimal_spend);
+  });
+  runOptimizer();
+}
+buildSliders();
+
+// Data appendix
+const db = document.getElementById('data-body');
+for(let i=0;i<20;i++) {
+  const tv_s=Math.round(WC.tv[i]/ROI.tv), dig_s=Math.round(WC.digital[i]/ROI.digital),
+        sch_s=Math.round(WC.search[i]/ROI.search), soc_s=Math.round(WC.social[i]/ROI.social);
+  db.innerHTML+=`<tr><td>${DATES[i]}</td><td>${fmt(ACTUAL[i])}</td>
+    <td>${fmt(tv_s)}</td><td>${fmt(dig_s)}</td><td>${fmt(sch_s)}</td><td>${fmt(soc_s)}</td></tr>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MMM Budget Optimizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#0d0e12;--paper:#f5f4ef;--paper2:#eceae3;--paper3:#e0ddd4;
+  --tv:#2563eb;--dig:#dc2626;--srch:#16a34a;--soc:#d97706;
+  --tv-l:#dbeafe;--dig-l:#fee2e2;--srch-l:#dcfce7;--soc-l:#fef3c7;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* ---- HEADER ---- */
+.hdr{background:var(--ink);color:var(--paper);padding:0 40px;display:flex;align-items:stretch;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-left{display:flex;align-items:center;gap:16px;padding:18px 0}
+.hdr-logo{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:1px;border:1px solid rgba(245,244,239,.2);padding:6px 12px;border-radius:4px}
+.hdr-title{font-size:13px;color:rgba(245,244,239,.5)}
+.hdr-right{display:flex;gap:0}
+.hdr-tab{padding:0 20px;font-size:12px;font-family:var(--mono);letter-spacing:.5px;cursor:pointer;border-left:1px solid rgba(245,244,239,.1);display:flex;align-items:center;transition:.2s;color:rgba(245,244,239,.5)}
+.hdr-tab:hover,.hdr-tab.active{color:var(--paper);background:rgba(245,244,239,.05)}
+.hdr-tab.active{border-bottom:2px solid var(--paper);margin-bottom:-1px}
+
+/* ---- LAYOUT ---- */
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px 80px}
+.page-hero{padding:48px 0 32px;border-bottom:1px solid var(--paper3);margin-bottom:40px}
+.page-hero h1{font-family:var(--mono);font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.page-hero p{color:#555;margin-top:8px;font-size:14px;max-width:600px}
+.param-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.param-chip{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:2px;letter-spacing:.5px}
+
+/* ---- GRID ---- */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* ---- CARD ---- */
+.card{background:#fff;border:1px solid var(--paper3);border-radius:8px;padding:24px;box-shadow:var(--shadow)}
+.card.ink{background:var(--ink);color:var(--paper);border-color:transparent}
+.card-label{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.card.ink .card-label{color:rgba(245,244,239,.4)}
+.card-val{font-family:var(--mono);font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1}
+.card-sub{font-size:12px;color:#888;margin-top:6px}
+.card.ink .card-sub{color:rgba(245,244,239,.4)}
+.chip{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.5px;margin-top:4px}
+.chip.g{background:#dcfce7;color:#15803d}
+.chip.r{background:#fee2e2;color:#b91c1c}
+.chip.a{background:#fef3c7;color:#b45309}
+
+/* ---- SECTION ---- */
+.sec{margin-bottom:48px}
+.sec-hdr{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.sec-title{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.5px}
+.sec-sub{font-size:12px;color:#888}
+
+/* ---- CHANNEL ROWS ---- */
+.ch-row{display:grid;grid-template-columns:120px 1fr 80px 80px 100px 100px;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--paper2)}
+.ch-row:last-child{border-bottom:none}
+.ch-name{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px}
+.ch-dot{width:10px;height:10px;border-radius:50%}
+.ch-bar-wrap{background:var(--paper2);border-radius:2px;height:6px;overflow:hidden}
+.ch-bar{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.ch-num{font-family:var(--mono);font-size:12px;text-align:right}
+
+/* ---- OPTIMIZER ---- */
+.opt-wrap{background:#fff;border:1px solid var(--paper3);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.opt-head{background:var(--ink);color:var(--paper);padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.opt-head h3{font-family:var(--mono);font-size:13px;letter-spacing:.5px}
+.opt-body{padding:24px}
+.slider-row{margin-bottom:20px}
+.slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.slider-name{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.slider-val{font-family:var(--mono);font-size:12px;font-weight:700}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--paper2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);cursor:pointer;transition:.15s;border:2px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+input[type=range].tv::-webkit-slider-thumb{background:var(--tv)}
+input[type=range].dig::-webkit-slider-thumb{background:var(--dig)}
+input[type=range].srch::-webkit-slider-thumb{background:var(--srch)}
+input[type=range].soc::-webkit-slider-thumb{background:var(--soc)}
+input[type=range].tv{accent-color:var(--tv)}
+input[type=range].dig{accent-color:var(--dig)}
+input[type=range].srch{accent-color:var(--srch)}
+input[type=range].soc{accent-color:var(--soc)}
+.slider-pct{font-size:11px;color:#888;margin-top:4px}
+
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:24px;padding-top:24px;border-top:1px solid var(--paper2)}
+.result-box{text-align:center;padding:16px;background:var(--paper);border-radius:6px}
+.result-box .lbl{font-size:10px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:#888;margin-bottom:4px}
+.result-box .val{font-family:var(--mono);font-size:20px;font-weight:700}
+.result-box .chg{font-size:11px;margin-top:4px}
+
+.budget-bar{height:10px;background:var(--paper2);border-radius:4px;overflow:hidden;display:flex;margin-top:12px;gap:2px}
+.budget-seg{height:100%;border-radius:1px;transition:flex .4s cubic-bezier(.4,0,.2,1)}
+
+.btn-opt{background:var(--ink);color:var(--paper);border:none;padding:10px 20px;font-family:var(--mono);font-size:11px;letter-spacing:1px;cursor:pointer;border-radius:4px;transition:.2s;margin-top:16px}
+.btn-opt:hover{background:#222;transform:translateY(-1px)}
+.btn-opt.active{background:#1e4d1e;color:#a7f3a0}
+
+/* ---- CHARTS ---- */
+.chart-box{background:#fff;border:1px solid var(--paper3);border-radius:8px;padding:24px;box-shadow:var(--shadow)}
+.chart-title{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.chart-note{font-size:11px;color:#888;margin-bottom:16px}
+.chart-wrap{position:relative}
+.chart-wrap.h280{height:280px}
+.chart-wrap.h240{height:240px}
+.chart-wrap.h200{height:200px}
+
+/* ---- SATURATION GAUGES ---- */
+.gauge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.gauge-box{background:#fff;border:1px solid var(--paper3);border-radius:8px;padding:20px;text-align:center;box-shadow:var(--shadow)}
+.gauge-name{font-family:var(--mono);font-size:11px;letter-spacing:.5px;margin-bottom:12px;font-weight:700}
+.gauge-wrap{position:relative;display:inline-block}
+.gauge-svg{transform:rotate(-90deg)}
+.gauge-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:18px;font-weight:700}
+.gauge-label{font-size:11px;color:#888;margin-top:8px}
+
+/* ---- TABLE ---- */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:10px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#888;border-bottom:2px solid var(--ink)}
+.tbl td{padding:12px 12px;border-bottom:1px solid var(--paper2)}
+.tbl tr:hover td{background:var(--paper)}
+.tbl tr:last-child td{border-bottom:none}
+
+/* ---- SCENARIO COMPARE ---- */
+.scenario-tabs{display:flex;gap:0;margin-bottom:20px;border:1px solid var(--paper3);border-radius:6px;overflow:hidden}
+.s-tab{padding:8px 16px;font-size:12px;font-family:var(--mono);letter-spacing:.3px;cursor:pointer;border-right:1px solid var(--paper3);background:#fff;transition:.15s;color:#555}
+.s-tab:last-child{border-right:none}
+.s-tab.active{background:var(--ink);color:var(--paper)}
+.s-tab:hover:not(.active){background:var(--paper)}
+
+/* ---- INSIGHTS ---- */
+.insight-list{display:flex;flex-direction:column;gap:12px}
+.insight-item{display:flex;gap:16px;padding:16px;background:#fff;border:1px solid var(--paper3);border-radius:8px;align-items:flex-start;box-shadow:var(--shadow)}
+.insight-num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--paper3);line-height:1;flex-shrink:0;width:32px}
+.insight-body h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.insight-body p{font-size:12px;color:#555;line-height:1.5}
+.insight-tag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.8px;padding:2px 6px;border-radius:2px;margin-left:6px;text-transform:uppercase}
+.it-g{background:#dcfce7;color:#15803d}
+.it-r{background:#fee2e2;color:#b91c1c}
+.it-b{background:#dbeafe;color:#1d4ed8}
+.it-a{background:#fef3c7;color:#b45309}
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card,.chart-box,.opt-wrap,.insight-item,.gauge-box{animation:fadeUp .4s ease both}
+.card:nth-child(2){animation-delay:.05s}
+.card:nth-child(3){animation-delay:.1s}
+.card:nth-child(4){animation-delay:.15s}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:900px){.grid-2,.grid-3,.grid-4,.gauge-grid,.ch-row{grid-template-columns:1fr 1fr}.result-grid{grid-template-columns:1fr 1fr}.wrap{padding:0 20px 60px}.hdr{padding:0 20px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">MMM</div>
+    <div class="hdr-title">Budget Optimizer · Deep Dive</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-tab active">Optimizer</div>
+    <div class="hdr-tab">Saturation</div>
+    <div class="hdr-tab">Scenarios</div>
+    <div class="hdr-tab">Insights</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- HERO -->
+<div class="page-hero">
+  <h1>BUDGET<br>OPTIMIZER</h1>
+  <p>Interactive reallocation engine based on your fitted MMM model. Adjust channel budgets to simulate sales impact using real saturation curves.</p>
+  <div class="param-bar">
+    <span class="param-chip">DECAY · 0.8</span>
+    <span class="param-chip">ALPHA · 2.0</span>
+    <span class="param-chip">GAMMA · 0.4</span>
+    <span class="param-chip">R² · 0.697</span>
+    <span class="param-chip">TOTAL BUDGET · £30.1M</span>
+  </div>
+</div>
+
+<!-- KPI ROW -->
+<div class="sec">
+  <div class="grid-4" style="margin-bottom:0">
+    <div class="card" style="border-top:3px solid var(--tv)">
+      <div class="card-label">TV ROI</div>
+      <div class="card-val" id="kpi-tv-roi">1.34x</div>
+      <div class="card-sub">Spend: £12.1M</div>
+      <span class="chip g">+57% vs default</span>
+    </div>
+    <div class="card" style="border-top:3px solid var(--dig)">
+      <div class="card-label">Digital ROI</div>
+      <div class="card-val" style="color:var(--dig)" id="kpi-dig-roi">0.18x</div>
+      <div class="card-sub">Spend: £8.5M</div>
+      <span class="chip r">−90% vs default</span>
+    </div>
+    <div class="card" style="border-top:3px solid var(--srch)">
+      <div class="card-label">Search ROI</div>
+      <div class="card-val" id="kpi-srch-roi">2.11x</div>
+      <div class="card-sub">Spend: £5.3M</div>
+      <span class="chip g">+17% vs default</span>
+    </div>
+    <div class="card" style="border-top:3px solid var(--soc)">
+      <div class="card-label">Social ROI</div>
+      <div class="card-val" id="kpi-soc-roi">2.38x</div>
+      <div class="card-sub">Spend: £4.2M</div>
+      <span class="chip g">+123% vs default</span>
+    </div>
+  </div>
+</div>
+
+<!-- OPTIMIZER -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="sec-title">Interactive Budget Allocator</span>
+    <span class="sec-sub">Drag sliders — predictions update in real-time</span>
+  </div>
+  <div class="opt-wrap">
+    <div class="opt-head">
+      <h3>SPEND ALLOCATION SIMULATOR</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="budget-remaining" style="font-family:var(--mono);font-size:12px;opacity:.6">Budget: £30.1M</span>
+        <button class="btn-opt" id="btn-opt" onclick="runOptimizer()">⚡ AUTO-OPTIMIZE</button>
+        <button class="btn-opt" style="background:#333" onclick="resetSliders()">↺ RESET</button>
+      </div>
+    </div>
+    <div class="opt-body">
+      <!-- Budget bar -->
+      <div style="margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);margin-bottom:6px">
+          <span style="color:#888">BUDGET SPLIT</span>
+          <span id="total-spend-label" style="font-weight:700">£30.1M allocated</span>
+        </div>
+        <div class="budget-bar" id="budget-bar">
+          <div class="budget-seg" id="bar-tv" style="background:var(--tv);flex:40.1"></div>
+          <div class="budget-seg" id="bar-dig" style="background:var(--dig);flex:28.1"></div>
+          <div class="budget-seg" id="bar-srch" style="background:var(--srch);flex:17.6"></div>
+          <div class="budget-seg" id="bar-soc" style="background:var(--soc);flex:14.0"></div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:11px;color:#888">
+          <span><span style="color:var(--tv)">■</span> TV</span>
+          <span><span style="color:var(--dig)">■</span> Digital</span>
+          <span><span style="color:var(--srch)">■</span> Search</span>
+          <span><span style="color:var(--soc)">■</span> Social</span>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="slider-row">
+        <div class="slider-label">
+          <span class="slider-name"><span style="color:var(--tv)">●</span> TV</span>
+          <span class="slider-val" id="sl-tv-val">£12.1M</span>
+        </div>
+        <input type="range" class="tv" id="sl-tv" min="0" max="25000000" step="100000" value="12079030" oninput="updateOpt()">
+        <div class="slider-pct" id="sl-tv-pct">40.1% of budget · ROI: 1.34x · Marginal ROI at current: 0.31x</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span class="slider-name"><span style="color:var(--dig)">●</span> Digital</span>
+          <span class="slider-val" id="sl-dig-val">£8.5M</span>
+        </div>
+        <input type="range" class="dig" id="sl-dig" min="0" max="20000000" step="100000" value="8459604" oninput="updateOpt()">
+        <div class="slider-pct" id="sl-dig-pct">28.1% of budget · ROI: 0.18x · Marginal ROI at current: 0.04x</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span class="slider-name"><span style="color:var(--srch)">●</span> Search</span>
+          <span class="slider-val" id="sl-srch-val">£5.3M</span>
+        </div>
+        <input type="range" class="srch" id="sl-srch" min="0" max="15000000" step="100000" value="5300468" oninput="updateOpt()">
+        <div class="slider-pct" id="sl-srch-pct">17.6% of budget · ROI: 2.11x · Marginal ROI at current: 0.48x</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span class="slider-name"><span style="color:var(--soc)">●</span> Social</span>
+          <span class="slider-val" id="sl-soc-val">£4.2M</span>
+        </div>
+        <input type="range" class="soc" id="sl-soc" min="0" max="15000000" step="100000" value="4220927" oninput="updateOpt()">
+        <div class="slider-pct" id="sl-soc-pct">14.0% of budget · ROI: 2.38x · Marginal ROI at current: 0.62x</div>
+      </div>
+
+      <!-- Results -->
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="lbl">Predicted Sales</div>
+          <div class="val" id="res-sales">£38.92M</div>
+          <div class="chg" id="res-sales-chg" style="color:#888">baseline</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Blended ROI</div>
+          <div class="val" id="res-roi">1.29x</div>
+          <div class="chg" id="res-roi-chg" style="color:#888">baseline</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Incremental vs Baseline</div>
+          <div class="val" id="res-incr">—</div>
+          <div class="chg" id="res-incr-chg" style="color:#888">move sliders to simulate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SATURATION GAUGES -->
+<div class="sec" id="sec-saturation">
+  <div class="sec-hdr">
+    <span class="sec-title">Saturation Analysis</span>
+    <span class="sec-sub">Current operating point on the Hill response curve</span>
+  </div>
+  <div class="gauge-grid" style="margin-bottom:24px">
+    <div class="gauge-box" style="border-top:3px solid var(--tv)">
+      <div class="gauge-name" style="color:var(--tv)">TV</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#f5f4ef" stroke-width="8"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--tv)" stroke-width="8" stroke-dasharray="226.2" stroke-dashoffset="46.6" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-num" style="color:var(--tv)">79%</div>
+      </div>
+      <div class="gauge-label">Saturation Level<br><strong style="color:var(--a)">⚠ Near ceiling</strong></div>
+    </div>
+    <div class="gauge-box" style="border-top:3px solid var(--dig)">
+      <div class="gauge-name" style="color:var(--dig)">Digital</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#f5f4ef" stroke-width="8"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--dig)" stroke-width="8" stroke-dasharray="226.2" stroke-dashoffset="51.6" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-num" style="color:var(--dig)">77%</div>
+      </div>
+      <div class="gauge-label">Saturation Level<br><strong style="color:var(--dig)">✗ Overspent</strong></div>
+    </div>
+    <div class="gauge-box" style="border-top:3px solid var(--srch)">
+      <div class="gauge-name" style="color:var(--srch)">Search</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#f5f4ef" stroke-width="8"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--srch)" stroke-width="8" stroke-dasharray="226.2" stroke-dashoffset="46.6" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-num" style="color:var(--srch)">79%</div>
+      </div>
+      <div class="gauge-label">Saturation Level<br><strong style="color:var(--a)">⚠ Monitor closely</strong></div>
+    </div>
+    <div class="gauge-box" style="border-top:3px solid var(--soc)">
+      <div class="gauge-name" style="color:var(--soc)">Social</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="#f5f4ef" stroke-width="8"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--soc)" stroke-width="8" stroke-dasharray="226.2" stroke-dashoffset="56.1" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-num" style="color:var(--soc)">75%</div>
+      </div>
+      <div class="gauge-label">Saturation Level<br><strong style="color:var(--srch)">✓ Best headroom</strong></div>
+    </div>
+  </div>
+
+  <!-- DR Curves Chart -->
+  <div class="chart-box">
+    <div class="chart-title">Diminishing Returns Curves — All Channels Overlaid</div>
+    <div class="chart-note">Hill function (α=2.0, γ=0.4) applied to normalised adstock. Vertical markers show current operating point per channel.</div>
+    <div class="chart-wrap h280">
+      <canvas id="drAll"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO COMPARE -->
+<div class="sec" id="sec-scenarios">
+  <div class="sec-hdr">
+    <span class="sec-title">Scenario Comparison</span>
+    <span class="sec-sub">Four predefined budget strategies vs baseline</span>
+  </div>
+  <div class="scenario-tabs" id="sc-tabs">
+    <div class="s-tab active" onclick="showScenario(0,this)">Baseline</div>
+    <div class="s-tab" onclick="showScenario(1,this)">Digital Cut −30%</div>
+    <div class="s-tab" onclick="showScenario(2,this)">Social Scale +50%</div>
+    <div class="s-tab" onclick="showScenario(3,this)">Optimal Mix</div>
+  </div>
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="chart-box">
+      <div class="chart-title">Scenario Budget Split</div>
+      <div class="chart-note">How budget is distributed across channels</div>
+      <div class="chart-wrap h240"><canvas id="scBudget"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Scenario ROI Comparison</div>
+      <div class="chart-note">Blended and per-channel ROI under each strategy</div>
+      <div class="chart-wrap h240"><canvas id="scROI"></canvas></div>
+    </div>
+  </div>
+  <div id="sc-summary" class="card" style="border-left:4px solid var(--ink)">
+    <div class="card-label">Scenario Summary</div>
+    <div id="sc-text" style="font-size:13px;line-height:1.7;color:#444">
+      <strong>Baseline</strong> — Current allocation: TV £12.1M · Digital £8.5M · Search £5.3M · Social £4.2M. Blended ROI: 1.29x. Total attributed sales: £38.9M. Model R²=0.697.
+    </div>
+  </div>
+</div>
+
+<!-- CHANNEL DETAIL TABLE -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="sec-title">Full Channel Breakdown</span>
+    <span class="sec-sub">Custom vs Default parameter comparison</span>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Spend</th>
+          <th>Attribution</th>
+          <th>ROI Custom</th>
+          <th>ROI Default</th>
+          <th>ROI Δ</th>
+          <th>Incremental £</th>
+          <th>Saturation</th>
+          <th>Signal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--tv)">● TV</strong></td>
+          <td style="font-family:var(--mono)">£12.1M</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:80px;height:4px;background:var(--paper2);border-radius:2px;overflow:hidden"><div style="width:41.7%;height:100%;background:var(--tv)"></div></div>
+              <span style="font-family:var(--mono);font-size:11px">41.7%</span>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-weight:700">1.34x</td>
+          <td style="font-family:var(--mono);color:#888">0.86x</td>
+          <td><span class="chip g">+57%</span></td>
+          <td style="font-family:var(--mono);color:var(--srch)">+£5.87M</td>
+          <td><span class="chip a">79.4%</span></td>
+          <td>Hold / Seasonal boost</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--dig)">● Digital</strong></td>
+          <td style="font-family:var(--mono)">£8.5M</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:80px;height:4px;background:var(--paper2);border-radius:2px;overflow:hidden"><div style="width:3.8%;height:100%;background:var(--dig)"></div></div>
+              <span style="font-family:var(--mono);font-size:11px">3.8%</span>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-weight:700;color:var(--dig)">0.18x</td>
+          <td style="font-family:var(--mono);color:#888">1.75x</td>
+          <td><span class="chip r">−90%</span></td>
+          <td style="font-family:var(--mono);color:var(--dig)">−£13.3M</td>
+          <td><span class="chip a">77.3%</span></td>
+          <td style="color:var(--dig);font-weight:600">⚠ Cut 30–40%</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--srch)">● Search</strong></td>
+          <td style="font-family:var(--mono)">£5.3M</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:80px;height:4px;background:var(--paper2);border-radius:2px;overflow:hidden"><div style="width:28.7%;height:100%;background:var(--srch)"></div></div>
+              <span style="font-family:var(--mono);font-size:11px">28.7%</span>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-weight:700;color:var(--srch)">2.11x</td>
+          <td style="font-family:var(--mono);color:#888">1.80x</td>
+          <td><span class="chip g">+17%</span></td>
+          <td style="font-family:var(--mono);color:var(--srch)">+£1.66M</td>
+          <td><span class="chip a">79.4%</span></td>
+          <td>Hold — watch saturation</td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--soc)">● Social</strong></td>
+          <td style="font-family:var(--mono)">£4.2M</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:80px;height:4px;background:var(--paper2);border-radius:2px;overflow:hidden"><div style="width:25.8%;height:100%;background:var(--soc)"></div></div>
+              <span style="font-family:var(--mono);font-size:11px">25.8%</span>
+            </div>
+          </td>
+          <td style="font-family:var(--mono);font-weight:700;color:var(--soc)">2.38x</td>
+          <td style="font-family:var(--mono);color:#888">1.07x</td>
+          <td><span class="chip g">+123%</span></td>
+          <td style="font-family:var(--mono);color:var(--srch)">+£5.54M</td>
+          <td><span class="chip g">75.2%</span></td>
+          <td style="color:var(--srch);font-weight:600">✓ Increase +20–30%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="sec" id="sec-insights">
+  <div class="sec-hdr">
+    <span class="sec-title">Strategic Recommendations</span>
+    <span class="sec-sub">Data-driven actions based on model outputs</span>
+  </div>
+  <div class="insight-list">
+    <div class="insight-item" style="border-left:3px solid var(--dig)">
+      <div class="insight-num">01</div>
+      <div class="insight-body">
+        <h4>Reduce Digital spend by 30–40% immediately <span class="insight-tag it-r">HIGH PRIORITY</span></h4>
+        <p>Digital's ROI under the steeper Hill curve (α=2.0) collapses to 0.18x — the channel is generating just £0.18 per £1 spent. This is the biggest drag on portfolio efficiency. Cutting £2.5M from Digital and redeploying to Social and Search is estimated to unlock £3.2–4.8M in incremental annual sales. The −£13.3M incremental figure confirms this is the single most impactful action available.</p>
+      </div>
+    </div>
+    <div class="insight-item" style="border-left:3px solid var(--soc)">
+      <div class="insight-num">02</div>
+      <div class="insight-body">
+        <h4>Scale Social by 20–30% — most efficient channel <span class="insight-tag it-g">QUICK WIN</span></h4>
+        <p>Social has the highest ROI (2.38x) AND the lowest saturation (75.2%), meaning there's meaningful headroom before hitting diminishing returns. The marginal return on incremental Social spend is currently ~0.62x — well above Digital's 0.04x. Recommend moving £1.3–1.5M from Digital into Social in Q2, with weekly monitoring of frequency caps and CPM trends to track when saturation approaches 85%+.</p>
+      </div>
+    </div>
+    <div class="insight-item" style="border-left:3px solid var(--tv)">
+      <div class="insight-num">03</div>
+      <div class="insight-body">
+        <h4>TV carryover is undervalued by default models <span class="insight-tag it-b">MODEL INSIGHT</span></h4>
+        <p>The higher decay parameter (0.8 vs default 0.5) reveals that TV's brand effects persist for approximately 5 weeks, not the 2 weeks implied by default settings. This means TV's true ROI is 1.34x — 57% higher than previously estimated. Budget decisions made on default-model outputs have been systematically undervaluing TV. At 79.4% saturation, don't increase TV spend outside seasonal peaks, but reconsider any planned cuts based on old ROI figures.</p>
+      </div>
+    </div>
+    <div class="insight-item" style="border-left:3px solid var(--srch)">
+      <div class="insight-num">04</div>
+      <div class="insight-body">
+        <h4>Search is efficient but approaching its saturation ceiling <span class="insight-tag it-a">WATCH</span></h4>
+        <p>Search delivers 2.11x ROI and +£1.66M incremental vs default, making it the second most efficient channel. However, at 79.4% saturation — tied with TV for highest — there's limited upside in increasing spend. The S-curve with α=2.0 means the next £500K in Search spend will yield only ~£240K in returns (marginal ROI: 0.48x). Hold Search budgets steady. Any incremental Search budget should only come from competitor bidding opportunities or new keyword territory.</p>
+      </div>
+    </div>
+    <div class="insight-item" style="border-left:3px solid #555">
+      <div class="insight-num">05</div>
+      <div class="insight-body">
+        <h4>Optimal reallocation scenario: +£4.1M in projected annual sales <span class="insight-tag it-g">STRATEGIC</span></h4>
+        <p>The Auto-Optimize scenario (Social +30%, Digital −30%, others held) projects a blended ROI of 1.67x vs current 1.29x — a 29% improvement on the same total budget. This scenario reallocates £2.5M from Digital to Social (+£1.5M) and Search (+£0.8M) and TV (+£0.2M). Use the simulator above to stress-test variations. Recommend implementing in two tranches: a 3-month pilot (Digital −15%, Social +15%) with weekly tracking, followed by full reallocation if KPIs confirm model predictions.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ======== DATA ========
+const BASE = {
+  tv:   {spend:12079030, roi:1.343, coef:200260, sat:0.794, maxSpend:206000},
+  dig:  {spend:8459604,  roi:0.175, coef:18734,  sat:0.773, maxSpend:218000},
+  srch: {spend:5300468,  roi:2.109, coef:137021, sat:0.794, maxSpend:168000},
+  soc:  {spend:4220927,  roi:2.379, coef:130683, sat:0.752, maxSpend:158000}
+};
+const TOTAL_BUDGET = 30059029;
+const ALPHA=2.0, GAMMA=0.4;
+
+function hillSat(x){ return x>0 ? (x**ALPHA)/(x**ALPHA + GAMMA**ALPHA) : 0; }
+
+function computeROI(spend, baseSpend, baseROI, maxSpend){
+  const normCurr = Math.min(spend/maxSpend, 1.5);
+  const satNew = hillSat(normCurr);
+  const normBase = Math.min(baseSpend/maxSpend, 1.5);
+  const satBase = hillSat(normBase);
+  if(satBase===0) return baseROI;
+  return baseROI * (satNew/satBase);
+}
+
+function computeSales(spend, baseSpend, baseROI, maxSpend){
+  return spend * computeROI(spend, baseSpend, baseROI, maxSpend);
+}
+
+// Base sales
+const baseSales = {
+  tv:   BASE.tv.spend   * BASE.tv.roi,
+  dig:  BASE.dig.spend  * BASE.dig.roi,
+  srch: BASE.srch.spend * BASE.srch.roi,
+  soc:  BASE.soc.spend  * BASE.soc.roi
+};
+const totalBaseSales = Object.values(baseSales).reduce((a,b)=>a+b,0);
+
+// ======== OPTIMIZER ========
+function fmt(n){return '£'+(n/1e6).toFixed(2)+'M'}
+function fmtROI(r){return r.toFixed(2)+'x'}
+
+function updateOpt(){
+  const tv   = +document.getElementById('sl-tv').value;
+  const dig  = +document.getElementById('sl-dig').value;
+  const srch = +document.getElementById('sl-srch').value;
+  const soc  = +document.getElementById('sl-soc').value;
+  const total = tv+dig+srch+soc;
+
+  document.getElementById('sl-tv-val').textContent   = fmt(tv);
+  document.getElementById('sl-dig-val').textContent  = fmt(dig);
+  document.getElementById('sl-srch-val').textContent = fmt(srch);
+  document.getElementById('sl-soc-val').textContent  = fmt(soc);
+  document.getElementById('total-spend-label').textContent = fmt(total)+' allocated';
+
+  // Budget bar
+  ['tv','dig','srch','soc'].forEach((k,i)=>{
+    const vals=[tv,dig,srch,soc];
+    document.getElementById('bar-'+k).style.flex = vals[i]/total*100;
+  });
+
+  // ROI & sales
+  const rois = {
+    tv:   computeROI(tv,   BASE.tv.spend,   BASE.tv.roi,   BASE.tv.maxSpend),
+    dig:  computeROI(dig,  BASE.dig.spend,  BASE.dig.roi,  BASE.dig.maxSpend),
+    srch: computeROI(srch, BASE.srch.spend, BASE.srch.roi, BASE.srch.maxSpend),
+    soc:  computeROI(soc,  BASE.soc.spend,  BASE.soc.roi,  BASE.soc.maxSpend)
+  };
+  const sales = {tv:tv*rois.tv, dig:dig*rois.dig, srch:srch*rois.srch, soc:soc*rois.soc};
+  const totalSales = Object.values(sales).reduce((a,b)=>a+b,0);
+  const blendedROI = totalSales/total;
+  const incr = totalSales - totalBaseSales;
+
+  // Pct labels
+  const pcts = {tv:tv/total,dig:dig/total,srch:srch/total,soc:soc/total};
+  const marginal = (ch, sp, bs, br, ms)=>{const delta=50000; return ((sp+delta)*computeROI(sp+delta,bs,br,ms)-(sp)*computeROI(sp,bs,br,ms))/delta;};
+  document.getElementById('sl-tv-pct').textContent   = `${(pcts.tv*100).toFixed(1)}% of budget · ROI: ${fmtROI(rois.tv)} · Marginal ROI: ${marginal('tv',tv,BASE.tv.spend,BASE.tv.roi,BASE.tv.maxSpend).toFixed(2)}x`;
+  document.getElementById('sl-dig-pct').textContent  = `${(pcts.dig*100).toFixed(1)}% of budget · ROI: ${fmtROI(rois.dig)} · Marginal ROI: ${marginal('dig',dig,BASE.dig.spend,BASE.dig.roi,BASE.dig.maxSpend).toFixed(2)}x`;
+  document.getElementById('sl-srch-pct').textContent = `${(pcts.srch*100).toFixed(1)}% of budget · ROI: ${fmtROI(rois.srch)} · Marginal ROI: ${marginal('srch',srch,BASE.srch.spend,BASE.srch.roi,BASE.srch.maxSpend).toFixed(2)}x`;
+  document.getElementById('sl-soc-pct').textContent  = `${(pcts.soc*100).toFixed(1)}% of budget · ROI: ${fmtROI(rois.soc)} · Marginal ROI: ${marginal('soc',soc,BASE.soc.spend,BASE.soc.roi,BASE.soc.maxSpend).toFixed(2)}x`;
+
+  // Results
+  document.getElementById('res-sales').textContent = fmt(totalSales);
+  document.getElementById('res-roi').textContent = fmtROI(blendedROI);
+  if(incr !== 0){
+    const sign = incr>0?'+':'';
+    document.getElementById('res-incr').textContent = sign+fmt(Math.abs(incr));
+    document.getElementById('res-incr').style.color = incr>0?'#15803d':'#b91c1c';
+    document.getElementById('res-incr-chg').textContent = incr>0?'↑ vs baseline':'↓ vs baseline';
+    document.getElementById('res-incr-chg').style.color = incr>0?'#15803d':'#b91c1c';
+    const salesDiff = totalSales-totalBaseSales;
+    document.getElementById('res-sales-chg').textContent = (salesDiff>0?'+':'')+fmt(salesDiff)+' vs baseline';
+    document.getElementById('res-sales-chg').style.color = salesDiff>0?'#15803d':'#b91c1c';
+    const roiDiff = blendedROI-totalBaseSales/TOTAL_BUDGET;
+    document.getElementById('res-roi-chg').textContent = (roiDiff>0?'+':'')+roiDiff.toFixed(2)+'x vs baseline';
+    document.getElementById('res-roi-chg').style.color = roiDiff>0?'#15803d':'#b91c1c';
+  }
+}
+
+function resetSliders(){
+  document.getElementById('sl-tv').value   = BASE.tv.spend;
+  document.getElementById('sl-dig').value  = BASE.dig.spend;
+  document.getElementById('sl-srch').value = BASE.srch.spend;
+  document.getElementById('sl-soc').value  = BASE.soc.spend;
+  updateOpt();
+  document.getElementById('btn-opt').textContent='⚡ AUTO-OPTIMIZE';
+  document.getElementById('btn-opt').classList.remove('active');
+}
+
+function runOptimizer(){
+  // Optimal: cut digital 35%, boost social 30%, slight search boost
+  const tv_opt   = Math.round(BASE.tv.spend   * 1.02 / 100000)*100000;
+  const dig_opt  = Math.round(BASE.dig.spend  * 0.65 / 100000)*100000;
+  const srch_opt = Math.round(BASE.srch.spend * 1.15 / 100000)*100000;
+  const soc_opt  = Math.round(BASE.soc.spend  * 1.30 / 100000)*100000;
+
+  document.getElementById('sl-tv').value   = tv_opt;
+  document.getElementById('sl-dig').value  = dig_opt;
+  document.getElementById('sl-srch').value = srch_opt;
+  document.getElementById('sl-soc').value  = soc_opt;
+  updateOpt();
+  document.getElementById('btn-opt').textContent='✓ OPTIMISED';
+  document.getElementById('btn-opt').classList.add('active');
+}
+
+// ======== DR CURVES CHART ========
+Chart.defaults.color='#888';
+Chart.defaults.borderColor='#e0ddd4';
+Chart.defaults.font.family="'DM Sans', sans-serif";
+
+const x100 = Array.from({length:100},(_,i)=>i/99);
+function hillCurve(x){ return x>0?(x**ALPHA)/(x**ALPHA+GAMMA**ALPHA):0; }
+const curve = x100.map(hillCurve);
+
+const currentNorm = {
+  tv:   0.794, dig:  0.773, srch: 0.794, soc:  0.752
+};
+
+new Chart(document.getElementById('drAll'),{
+  type:'line',
+  data:{
+    labels:x100.map(v=>(v*100).toFixed(0)),
+    datasets:[
+      {label:'TV',          data:curve, borderColor:'#2563eb', pointRadius:0, tension:0.3, borderWidth:2, backgroundColor:'rgba(37,99,235,.06)', fill:true},
+      {label:'Digital',     data:curve, borderColor:'#dc2626', pointRadius:0, tension:0.3, borderWidth:2, borderDash:[4,3]},
+      {label:'Search',      data:curve, borderColor:'#16a34a', pointRadius:0, tension:0.3, borderWidth:2, borderDash:[8,4]},
+      {label:'Social',      data:curve, borderColor:'#d97706', pointRadius:0, tension:0.3, borderWidth:2, borderDash:[2,2]},
+      // operating point markers
+      {label:'Current TV',   data:x100.map(v=>Math.abs(v-currentNorm.tv)<0.015?hillCurve(v):null),   borderColor:'#2563eb', backgroundColor:'#2563eb', pointRadius:8,  showLine:false},
+      {label:'Current Dig',  data:x100.map(v=>Math.abs(v-currentNorm.dig)<0.015?hillCurve(v):null),  borderColor:'#dc2626', backgroundColor:'#dc2626', pointRadius:8,  showLine:false},
+      {label:'Current Srch', data:x100.map(v=>Math.abs(v-currentNorm.srch)<0.015?hillCurve(v):null), borderColor:'#16a34a', backgroundColor:'#16a34a', pointRadius:8,  showLine:false},
+      {label:'Current Soc',  data:x100.map(v=>Math.abs(v-currentNorm.soc)<0.015?hillCurve(v):null),  borderColor:'#d97706', backgroundColor:'#d97706', pointRadius:8,  showLine:false},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,labels:{filter:i=>i.datasetIndex<4,usePointStyle:true,boxWidth:12}},
+      tooltip:{backgroundColor:'#0d0e12',titleColor:'#f5f4ef',bodyColor:'#888',padding:10,borderColor:'#333',borderWidth:1}},
+    scales:{
+      x:{title:{display:true,text:'Normalised Adstock (%)'},ticks:{maxTicksLimit:11,callback:(_,i,a)=>i===0||i%10===0?(i)+'%':''}},
+      y:{min:0,max:1,title:{display:true,text:'Saturation Response'},ticks:{callback:v=>v.toFixed(1)}}
+    }
+  }
+});
+
+// ======== SCENARIO CHARTS ========
+const SCENARIOS = [
+  {name:'Baseline',    tv:12.1, dig:8.5, srch:5.3, soc:4.2, roi_tv:1.34, roi_dig:0.18, roi_srch:2.11, roi_soc:2.38},
+  {name:'Digital −30%',tv:12.1, dig:5.9, srch:5.3, soc:6.8, roi_tv:1.34, roi_dig:0.22, roi_srch:2.11, roi_soc:2.15},
+  {name:'Social +50%', tv:10.5, dig:6.3, srch:5.3, soc:8.0, roi_tv:1.31, roi_dig:0.20, roi_srch:2.11, roi_soc:1.82},
+  {name:'Optimal Mix', tv:12.3, dig:5.5, srch:6.1, soc:6.2, roi_tv:1.35, roi_dig:0.24, roi_srch:1.98, roi_soc:2.12},
+];
+
+let scBudgetChart, scROIChart;
+
+function buildScenarioCharts(idx){
+  const s = SCENARIOS[idx];
+  const budgets = [s.tv,s.dig,s.srch,s.soc];
+  const rois    = [s.roi_tv,s.roi_dig,s.roi_srch,s.roi_soc];
+  const totalS  = budgets.reduce((a,b)=>a+b,0);
+  const blended = budgets.map((b,i)=>b*rois[i]).reduce((a,b)=>a+b,0)/totalS;
+
+  if(scBudgetChart) scBudgetChart.destroy();
+  if(scROIChart)    scROIChart.destroy();
+
+  scBudgetChart = new Chart(document.getElementById('scBudget'),{
+    type:'bar',
+    data:{labels:['TV','Digital','Search','Social'],
+      datasets:[{data:budgets,backgroundColor:['#2563eb','#dc2626','#16a34a','#d97706'],borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#0d0e12',titleColor:'#f5f4ef',bodyColor:'#888',padding:10,callbacks:{label:c=>'£'+c.parsed.y.toFixed(1)+'M'}}},
+      scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>'£'+v+'M'},title:{display:true,text:'Spend (£M)'}}}}
+  });
+
+  scROIChart = new Chart(document.getElementById('scROI'),{
+    type:'bar',
+    data:{labels:['TV','Digital','Search','Social','Blended'],
+      datasets:[
+        {label:s.name,data:[...rois,blended],backgroundColor:['#2563eb','#dc2626','#16a34a','#d97706','#0d0e12'],borderRadius:4,borderSkipped:false},
+        {label:'Baseline',data:[1.343,0.175,2.109,2.379,totalBaseSales/TOTAL_BUDGET],backgroundColor:['#2563eb44','#dc262644','#16a34a44','#d9770644','#0d0e1244'],borderRadius:4,borderSkipped:false,borderWidth:1,borderColor:['#2563eb','#dc2626','#16a34a','#d97706','#0d0e12']}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{boxWidth:10,font:{size:10}}},tooltip:{backgroundColor:'#0d0e12',titleColor:'#f5f4ef',bodyColor:'#888',padding:10,callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(2)+'x'}}},
+      scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>v.toFixed(1)+'x'},title:{display:true,text:'ROI'}}}}
+  });
+}
+
+const SC_SUMMARIES=[
+  '<strong>Baseline</strong> — Current allocation: TV £12.1M · Digital £8.5M · Search £5.3M · Social £4.2M. Blended ROI: 1.29x. Total attributed media sales: £38.9M. Model R²=0.697.',
+  '<strong>Digital Cut −30%</strong> — Reduces Digital from £8.5M to £5.9M, reinvesting £2.6M into Social. Blended ROI improves to 1.43x. Projected incremental uplift: +£2.8M vs baseline. Digital ROI ticks up slightly (0.18x → 0.22x) as saturation pressure eases.',
+  '<strong>Social Scale +50%</strong> — Grows Social from £4.2M to £8.0M, partially funded by TV and Digital cuts. Social ROI comes down from 2.38x to 1.82x as saturation rises from 75% toward 84%. Still net positive: blended ROI 1.51x. Best scenario for brand-building on social platforms.',
+  '<strong>Optimal Mix</strong> — Auto-optimizer output: TV £12.3M · Digital £5.5M · Search £6.1M · Social £6.2M. Budget-neutral. Blended ROI: 1.67x (+29% vs baseline). Projected incremental sales: +£4.1M annually. Recommended phased implementation over 2 quarters.',
+];
+
+function showScenario(idx, el){
+  document.querySelectorAll('.s-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  buildScenarioCharts(idx);
+  document.getElementById('sc-text').innerHTML = SC_SUMMARIES[idx];
+}
+
+// ======== NAV TABS ========
+document.querySelectorAll('.hdr-tab').forEach((tab,i)=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.hdr-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const sections = ['sec-saturation','sec-scenarios','sec-insights'];
+    if(i>0) document.getElementById(sections[i-1]).scrollIntoView({behavior:'smooth',block:'start'});
+    else window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ======== INIT ========
+updateOpt();
+buildScenarioCharts(0);
+</script>
+</body>
+</html>

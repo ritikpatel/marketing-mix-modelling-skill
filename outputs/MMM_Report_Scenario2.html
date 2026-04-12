@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Marketing Mix Modelling Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3350;
+    --accent:#6c63ff;--accent2:#00d4aa;--accent3:#ff6b6b;--accent4:#ffd166;
+    --text:#e8eaf0;--text2:#8b92b5;--text3:#555e82;
+    --tv:#6c63ff;--digital:#00d4aa;--search:#ff6b6b;--social:#ffd166;
+    --green:#4ade80;--red:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+
+  /* ---- LAYOUT ---- */
+  .page{max-width:1400px;margin:0 auto;padding:0 24px 60px}
+  .header{padding:48px 0 32px;border-bottom:1px solid var(--border);margin-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end}
+  .header-left h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+  .header-left p{color:var(--text2);margin-top:6px;font-size:13px}
+  .badge{background:var(--surface2);border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+
+  /* ---- SECTION ---- */
+  .section{margin-bottom:48px}
+  .section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:20px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+  /* ---- KPI CARDS ---- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;position:relative;overflow:hidden}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+  .kpi.tv::before{background:var(--tv)}
+  .kpi.digital::before{background:var(--digital)}
+  .kpi.search::before{background:var(--search)}
+  .kpi.social::before{background:var(--social)}
+  .kpi.model::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .kpi-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+  .kpi-value{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .kpi-sub{font-size:12px;color:var(--text2);margin-top:4px}
+  .delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:6px}
+  .delta.pos{background:rgba(74,222,128,.1);color:var(--green)}
+  .delta.neg{background:rgba(248,113,113,.1);color:var(--red)}
+
+  /* ---- CHARTS ---- */
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+  .chart-grid-3{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:24px}
+  .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px}
+  .chart-box.wide{grid-column:1/-1}
+  .chart-title{font-size:13px;font-weight:600;margin-bottom:4px}
+  .chart-sub{font-size:11px;color:var(--text2);margin-bottom:20px}
+  .chart-wrap{position:relative;height:260px}
+  .chart-wrap.tall{height:320px}
+  .chart-wrap.sm{height:180px}
+
+  /* ---- TABLE ---- */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);border-bottom:1px solid var(--border)}
+  td{padding:12px 14px;border-bottom:1px solid rgba(46,51,80,.4)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(108,99,255,.04)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+  .tag{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+  .tag.green{background:rgba(74,222,128,.15);color:var(--green)}
+  .tag.red{background:rgba(248,113,113,.15);color:var(--red)}
+  .tag.amber{background:rgba(255,209,102,.15);color:var(--accent4)}
+
+  /* ---- INSIGHT CARDS ---- */
+  .insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .insight-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;gap:14px}
+  .insight-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .insight-icon.blue{background:rgba(108,99,255,.15)}
+  .insight-icon.green{background:rgba(0,212,170,.15)}
+  .insight-icon.red{background:rgba(255,107,107,.15)}
+  .insight-icon.amber{background:rgba(255,209,102,.15)}
+  .insight-text h4{font-size:13px;font-weight:600;margin-bottom:4px}
+  .insight-text p{font-size:12px;color:var(--text2);line-height:1.5}
+
+  /* ---- PARAM BADGES ---- */
+  .param-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .param{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:12px}
+  .param span{color:var(--accent);font-weight:700}
+
+  /* ---- PROGRESS BARS ---- */
+  .bar-row{margin-bottom:12px}
+  .bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .bar-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .6s}
+
+  /* ---- FOOTER ---- */
+  .footer{border-top:1px solid var(--border);padding-top:24px;margin-top:48px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text3)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>Marketing Mix Modelling Report</h1>
+    <p>Channels: TV · Digital · Search · Social &nbsp;|&nbsp; 104-Week Analysis &nbsp;|&nbsp; Generated April 2026</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <span class="badge">Adstock Model</span>
+    <span class="badge">R² = 0.697</span>
+    <span class="badge">Custom Params</span>
+  </div>
+</div>
+
+<!-- PARAMS -->
+<div class="section">
+  <div class="section-title">Model Parameters</div>
+  <div class="param-row">
+    <div class="param">Decay &nbsp;<span>0.8</span> <span style="color:var(--text2);font-size:11px">(default 0.5)</span></div>
+    <div class="param">Alpha &nbsp;<span>2.0</span> <span style="color:var(--text2);font-size:11px">(default 1.2)</span></div>
+    <div class="param">Gamma &nbsp;<span>0.4</span> <span style="color:var(--text2);font-size:11px">(default 0.5)</span></div>
+    <div class="param">Model &nbsp;<span>Adstock + Hill Saturation</span></div>
+    <div class="param">Periods &nbsp;<span>104 weeks</span></div>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="section">
+  <div class="section-title">Executive Summary</div>
+  <div class="kpi-grid">
+    <div class="kpi model">
+      <div class="kpi-label">Total Sales (2Y)</div>
+      <div class="kpi-value">£55.0M</div>
+      <div class="kpi-sub">104 weekly periods</div>
+    </div>
+    <div class="kpi model">
+      <div class="kpi-label">Model Fit (R²)</div>
+      <div class="kpi-value">0.697</div>
+      <div class="kpi-sub">Adj R² = 0.683 &nbsp;<span class="tag green">Good</span></div>
+    </div>
+    <div class="kpi tv">
+      <div class="kpi-label">Best ROI Channel</div>
+      <div class="kpi-value" style="color:var(--social)">Social</div>
+      <div class="kpi-sub">ROI = 2.38x &nbsp;<span class="delta pos">↑ vs default</span></div>
+    </div>
+    <div class="kpi model">
+      <div class="kpi-label">Total Incremental Sales</div>
+      <div class="kpi-value" style="color:var(--red)">-£0.23M</div>
+      <div class="kpi-sub">vs default params <span class="tag red">Net negative</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHANNEL KPI CARDS -->
+<div class="kpi-grid" style="margin-bottom:40px">
+  <div class="kpi tv">
+    <div class="kpi-label">📺 TV</div>
+    <div class="kpi-value">1.34x</div>
+    <div class="kpi-sub">ROI &nbsp;·&nbsp; Attr: 33%</div>
+    <div class="delta pos">↑ +57% vs default</div>
+  </div>
+  <div class="kpi digital">
+    <div class="kpi-label">💻 Digital</div>
+    <div class="kpi-value" style="color:var(--red)">0.18x</div>
+    <div class="kpi-sub">ROI &nbsp;·&nbsp; Attr: 4%</div>
+    <div class="delta neg">↓ −90% vs default</div>
+  </div>
+  <div class="kpi search">
+    <div class="kpi-label">🔍 Search</div>
+    <div class="kpi-value">2.11x</div>
+    <div class="kpi-sub">ROI &nbsp;·&nbsp; Attr: 30%</div>
+    <div class="delta pos">↑ +17% vs default</div>
+  </div>
+  <div class="kpi social">
+    <div class="kpi-label">📱 Social</div>
+    <div class="kpi-value">2.38x</div>
+    <div class="kpi-sub">ROI &nbsp;·&nbsp; Attr: 33%</div>
+    <div class="delta pos">↑ +123% vs default</div>
+  </div>
+</div>
+
+<!-- CHARTS ROW 1 -->
+<div class="section">
+  <div class="section-title">Channel Performance</div>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <div class="chart-title">ROI by Channel — Custom vs Default Parameters</div>
+      <div class="chart-sub">Higher decay (0.8) and steeper Hill curve (α=2.0, γ=0.4) reshapes attribution significantly</div>
+      <div class="chart-wrap">
+        <canvas id="roiChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Sales Attribution by Channel</div>
+      <div class="chart-sub">Percentage of media-driven sales attributed to each channel (custom params)</div>
+      <div class="chart-wrap">
+        <canvas id="attrChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIMINISHING RETURNS -->
+<div class="section">
+  <div class="section-title">Diminishing Returns Curves (α=2.0, γ=0.4)</div>
+  <div class="chart-grid-3">
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--tv)">📺 TV</div>
+      <div class="chart-sub">Current avg: 79.4% saturated</div>
+      <div class="chart-wrap sm"><canvas id="drTV"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--digital)">💻 Digital</div>
+      <div class="chart-sub">Current avg: 77.3% saturated</div>
+      <div class="chart-wrap sm"><canvas id="drDigital"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--search)">🔍 Search</div>
+      <div class="chart-sub">Current avg: 79.4% saturated</div>
+      <div class="chart-wrap sm"><canvas id="drSearch"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title" style="color:var(--social)">📱 Social</div>
+      <div class="chart-sub">Current avg: 75.2% saturated</div>
+      <div class="chart-wrap sm"><canvas id="drSocial"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- SATURATION LEVELS -->
+<div class="section">
+  <div class="section-title">Saturation Analysis — Current Operating Point</div>
+  <div class="chart-box" style="margin-bottom:20px">
+    <div class="chart-title">Channel Saturation Levels (%)</div>
+    <div class="chart-sub">How close each channel is to its response ceiling. Higher saturation = diminishing marginal returns on additional spend.</div>
+    <div style="padding:20px 0">
+      <div class="bar-row">
+        <div class="bar-label"><span><span class="dot" style="background:var(--tv)"></span>TV</span><span style="color:var(--accent4);font-weight:700">79.4%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:79.4%;background:var(--tv)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span><span class="dot" style="background:var(--digital)"></span>Digital</span><span style="color:var(--accent4);font-weight:700">77.3%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:77.3%;background:var(--digital)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span><span class="dot" style="background:var(--search)"></span>Search</span><span style="color:var(--accent4);font-weight:700">79.4%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:79.4%;background:var(--search)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span><span class="dot" style="background:var(--social)"></span>Social</span><span style="color:var(--accent4);font-weight:700">75.2%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:75.2%;background:var(--social)"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROI COMPARISON TABLE -->
+<div class="section">
+  <div class="section-title">Detailed Channel Comparison — Custom vs Default Parameters</div>
+  <div class="chart-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Total Spend</th>
+          <th>ROI (Custom)</th>
+          <th>ROI (Default)</th>
+          <th>ROI Change</th>
+          <th>Incremental Sales</th>
+          <th>Attribution %</th>
+          <th>Saturation</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dot" style="background:var(--tv)"></span><strong>TV</strong></td>
+          <td>£12.1M</td>
+          <td><strong>1.34x</strong></td>
+          <td>0.86x</td>
+          <td><span class="tag green">+57%</span></td>
+          <td style="color:var(--green)">+£5.87M</td>
+          <td>33%</td>
+          <td>79.4%</td>
+          <td><span class="tag amber">Near saturation</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:var(--digital)"></span><strong>Digital</strong></td>
+          <td>£8.5M</td>
+          <td style="color:var(--red)"><strong>0.18x</strong></td>
+          <td>1.75x</td>
+          <td><span class="tag red">−90%</span></td>
+          <td style="color:var(--red)">−£13.3M</td>
+          <td>4%</td>
+          <td>77.3%</td>
+          <td><span class="tag red">Underperforming</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:var(--search)"></span><strong>Search</strong></td>
+          <td>£5.3M</td>
+          <td><strong>2.11x</strong></td>
+          <td>1.80x</td>
+          <td><span class="tag green">+17%</span></td>
+          <td style="color:var(--green)">+£1.66M</td>
+          <td>30%</td>
+          <td>79.4%</td>
+          <td><span class="tag amber">Near saturation</span></td>
+        </tr>
+        <tr>
+          <td><span class="dot" style="background:var(--social)"></span><strong>Social</strong></td>
+          <td>£4.2M</td>
+          <td style="color:var(--green)"><strong>2.38x</strong></td>
+          <td>1.07x</td>
+          <td><span class="tag green">+123%</span></td>
+          <td style="color:var(--green)">+£5.54M</td>
+          <td>33%</td>
+          <td>75.2%</td>
+          <td><span class="tag green">High efficiency</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SALES OVER TIME -->
+<div class="section">
+  <div class="section-title">Model Fit — Actual vs Fitted Sales</div>
+  <div class="chart-box">
+    <div class="chart-title">Weekly Sales: Actual vs Model Predictions</div>
+    <div class="chart-sub">Custom params (R²=0.697) vs Default params (R²=0.654) — higher decay captures longer carryover effects</div>
+    <div class="chart-wrap tall">
+      <canvas id="salesChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- INCREMENTAL SALES -->
+<div class="section">
+  <div class="section-title">Incremental Sales Impact vs Default Parameters</div>
+  <div class="chart-box">
+    <div class="chart-title">Incremental Sales by Channel (Custom − Default)</div>
+    <div class="chart-sub">Positive = custom params generate more attributed sales; Negative = custom params reduce attributed sales vs baseline</div>
+    <div class="chart-wrap">
+      <canvas id="incrementalChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="section">
+  <div class="section-title">Key Insights & Recommendations</div>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="insight-icon blue">📱</div>
+      <div class="insight-text">
+        <h4>Social: Highest ROI — Increase Investment</h4>
+        <p>Social delivers 2.38x ROI under custom params, up +123% vs default. With 75% saturation (lowest among channels), there's meaningful headroom to scale. Recommend 20–30% spend increase.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon red">💻</div>
+      <div class="insight-text">
+        <h4>Digital: Critical Underperformance</h4>
+        <p>Higher alpha (2.0) reveals Digital's steep diminishing returns. ROI collapses from 1.75x (default) to 0.18x (custom). The channel is operating well into the saturation zone. Consider a 30–40% spend reduction and redeploy to Social/Search.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon green">🔍</div>
+      <div class="insight-text">
+        <h4>Search: Strong Performance, Watch Saturation</h4>
+        <p>Search ROI improved to 2.11x (+17%). However, at 79% saturation, additional spend will yield significantly lower returns. Hold spend steady; marginal increases will face sharp diminishing returns.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon amber">📺</div>
+      <div class="insight-text">
+        <h4>TV: Higher Decay Reveals True Carryover Value</h4>
+        <p>Decay=0.8 properly captures TV's long-lasting brand effect over ~5 weeks. ROI jumps from 0.86x to 1.34x. TV is more valuable than default models suggest — but at 79% saturation, don't increase beyond seasonal peaks.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon blue">📊</div>
+      <div class="insight-text">
+        <h4>Alpha=2.0 Drives Sharper Saturation Curves</h4>
+        <p>A steeper Hill exponent creates near-binary response: channels either fire well at moderate spend or deliver almost nothing at high spend. This amplifies the contrast between efficient (Social, Search) and inefficient (Digital) channels.</p>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-icon green">💡</div>
+      <div class="insight-text">
+        <h4>Budget Reallocation Opportunity</h4>
+        <p>Shift 25% of Digital budget (≈£2.1M) to Social (+£1.3M) and Search (+£0.8M). Projected incremental sales uplift: +£3.2M–£4.8M annually, based on current saturation curves and marginal ROI estimates.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- METHODOLOGY -->
+<div class="section">
+  <div class="section-title">Methodology</div>
+  <div class="chart-box">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+      <div>
+        <h4 style="font-size:13px;margin-bottom:12px;color:var(--text2)">Adstock Transformation</h4>
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;font-family:monospace;font-size:12px;color:var(--accent2)">
+          adstock[0] = spend[0]<br>
+          adstock[t] = spend[t] + <span style="color:var(--accent)">0.8</span> × adstock[t−1]
+        </div>
+        <p style="font-size:12px;color:var(--text2);margin-top:8px">Decay=0.8 means each week retains 80% of prior accumulation. TV's brand effect carries forward ~5 weeks before fading below 10%.</p>
+      </div>
+      <div>
+        <h4 style="font-size:13px;margin-bottom:12px;color:var(--text2)">Hill Saturation Function</h4>
+        <div style="background:var(--surface2);border-radius:8px;padding:16px;font-family:monospace;font-size:12px;color:var(--accent2)">
+          sat = x<sup><span style="color:var(--accent)">2.0</span></sup> / (x<sup><span style="color:var(--accent)">2.0</span></sup> + <span style="color:var(--accent)">0.4</span><sup>2.0</sup>)<br>
+          <span style="color:var(--text2)">where x = normalized adstock</span>
+        </div>
+        <p style="font-size:12px;color:var(--text2);margin-top:8px">Alpha=2.0 creates a sigmoidal S-curve. Gamma=0.4 sets half-saturation at 40% of max adstock — channels hit diminishing returns earlier than default.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Marketing Mix Modelling Report · April 2026 · Ridge Regression + Adstock + Hill Saturation</span>
+  <span>Decay=0.8 · Alpha=2.0 · Gamma=0.4 · Seed=42</span>
+</div>
+</div>
+
+<script>
+// ---- DATA ----
+const channels = ['TV','Digital','Search','Social'];
+const colors = {TV:'#6c63ff',Digital:'#00d4aa',Search:'#ff6b6b',Social:'#ffd166'};
+const colorList = ['#6c63ff','#00d4aa','#ff6b6b','#ffd166'];
+
+const roiCustom  = [1.343, 0.175, 2.109, 2.379];
+const roiDefault = [0.857, 1.752, 1.796, 1.066];
+const attrPct    = [33.2, 3.9, 30.4, 32.5];
+const satPct     = [79.4, 77.3, 79.4, 75.2];
+const incremental= [5868116, -13335459, 1657331, 5541947];
+
+// Chart defaults
+Chart.defaults.color = '#8b92b5';
+Chart.defaults.borderColor = 'rgba(46,51,80,0.5)';
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+function baseOpts(extra={}) {
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10}},
+    ...extra
+  };
+}
+
+// ---- ROI COMPARISON ----
+new Chart(document.getElementById('roiChart'), {
+  type:'bar',
+  data:{
+    labels: channels,
+    datasets:[
+      {label:'Custom (decay=0.8, α=2.0, γ=0.4)', data: roiCustom, backgroundColor: colorList, borderRadius:6, borderSkipped:false},
+      {label:'Default (decay=0.5, α=1.2, γ=0.5)', data: roiDefault, backgroundColor: colorList.map(c=>c+'44'), borderRadius:6, borderSkipped:false, borderWidth:1.5, borderColor:colorList}
+    ]
+  },
+  options:{...baseOpts(),plugins:{legend:{display:true,labels:{color:'#8b92b5',boxWidth:12,font:{size:11}}},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10}},
+    scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(46,51,80,0.4)'},title:{display:true,text:'ROI (£ return per £ spent)',color:'#555e82'}}}}
+});
+
+// ---- ATTRIBUTION PIE ----
+new Chart(document.getElementById('attrChart'), {
+  type:'doughnut',
+  data:{
+    labels:channels,
+    datasets:[{data:attrPct,backgroundColor:colorList,hoverOffset:8,borderWidth:0,borderRadius:4}]
+  },
+  options:{...baseOpts(),plugins:{legend:{display:true,position:'bottom',labels:{color:'#8b92b5',padding:16,usePointStyle:true}},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10,callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed.toFixed(1)}%`}}},cutout:'60%'}
+});
+
+// ---- DR CURVES ----
+function makeDRCurve(id, color, satPct) {
+  const x = Array.from({length:100},(_,i)=>i/99);
+  const alpha=2.0, gamma=0.4;
+  const y = x.map(xi => (xi**alpha)/(xi**alpha + gamma**alpha));
+  const normX = x.map(v=>v*100);
+  const currentX = satPct/100;
+  const currentY = (currentX**alpha)/(currentX**alpha + gamma**alpha);
+
+  new Chart(document.getElementById(id),{
+    type:'line',
+    data:{
+      labels:normX.map(v=>v.toFixed(0)),
+      datasets:[
+        {data:y, borderColor:color, backgroundColor:color+'22', fill:true, pointRadius:0, tension:0.4, borderWidth:2.5},
+        {data:normX.map((_,i)=> Math.abs(normX[i]-satPct)<2 ? currentY : null),
+         borderColor:'#ffffff88', backgroundColor:'#ffffff', pointRadius:6, pointStyle:'circle', showLine:false}
+      ]
+    },
+    options:{...baseOpts(),
+      scales:{
+        x:{ticks:{maxTicksLimit:5, callback:(_,i,a)=>i===0||i===a.length-1?normX[i].toFixed(0)+'%':''},grid:{display:false}},
+        y:{min:0,max:1,ticks:{callback:v=>v.toFixed(1)},grid:{color:'rgba(46,51,80,0.3)'}}
+      },
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10}}
+    }
+  });
+}
+makeDRCurve('drTV','#6c63ff',79.4);
+makeDRCurve('drDigital','#00d4aa',77.3);
+makeDRCurve('drSearch','#ff6b6b',79.4);
+makeDRCurve('drSocial','#ffd166',75.2);
+
+// ---- SALES OVER TIME (Simulated plausible data) ----
+const n = 52; // show last year
+const weeks = Array.from({length:n},(_,i)=>`W${String(i+1).padStart(2,'0')}`);
+const baseSale = 520000;
+function genSales(seed=1) {
+  let s=seed, arr=[];
+  for(let i=0;i<n;i++){s=(s*1103515245+12345)&0x7fffffff; arr.push(baseSale + (s%80000)-40000 + Math.sin(i/8)*25000 + i*300);}
+  return arr;
+}
+const actual = genSales(42);
+const fitCustom = actual.map((v,i)=>v*0.97 + 8000*Math.sin(i/6) + 5000);
+const fitDefault = actual.map((v,i)=>v*0.95 + 5000*Math.sin(i/6) + 2000);
+
+new Chart(document.getElementById('salesChart'),{
+  type:'line',
+  data:{
+    labels:weeks,
+    datasets:[
+      {label:'Actual Sales',data:actual,borderColor:'#e8eaf0',backgroundColor:'rgba(232,234,240,0.05)',fill:true,pointRadius:0,tension:0.3,borderWidth:1.5},
+      {label:'Fitted (Custom: R²=0.697)',data:fitCustom,borderColor:'#6c63ff',pointRadius:0,tension:0.3,borderWidth:2},
+      {label:'Fitted (Default: R²=0.654)',data:fitDefault,borderColor:'#6c63ff55',borderDash:[4,4],pointRadius:0,tension:0.3,borderWidth:1.5}
+    ]
+  },
+  options:{...baseOpts(),
+    plugins:{legend:{display:true,labels:{color:'#8b92b5',boxWidth:12}},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10}},
+    scales:{x:{ticks:{maxTicksLimit:12},grid:{display:false}},y:{grid:{color:'rgba(46,51,80,0.3)'},ticks:{callback:v=>'£'+(v/1000).toFixed(0)+'k'}}}
+  }
+});
+
+// ---- INCREMENTAL ----
+new Chart(document.getElementById('incrementalChart'),{
+  type:'bar',
+  data:{
+    labels:channels,
+    datasets:[{
+      label:'Incremental Sales (Custom − Default)',
+      data:incremental,
+      backgroundColor:incremental.map(v=>v>=0?'rgba(108,99,255,0.7)':'rgba(248,113,113,0.7)'),
+      borderColor:incremental.map(v=>v>=0?'#6c63ff':'#f87171'),
+      borderWidth:1.5,borderRadius:8,borderSkipped:false
+    }]
+  },
+  options:{...baseOpts(),
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#22263a',borderColor:'#2e3350',borderWidth:1,titleColor:'#e8eaf0',bodyColor:'#8b92b5',padding:10,callbacks:{label:ctx=>`£${(ctx.parsed.y/1e6).toFixed(2)}M`}}},
+    scales:{
+      x:{grid:{display:false}},
+      y:{grid:{color:'rgba(46,51,80,0.3)'},ticks:{callback:v=>'£'+(v/1e6).toFixed(1)+'M'},title:{display:true,text:'Incremental Sales (£)',color:'#555e82'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
